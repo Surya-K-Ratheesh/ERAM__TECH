@@ -1,0 +1,45 @@
+.finish-option[data-finish] span {
+  background:linear-gradient(110deg,#fff2,transparent 60%),url('/assets/wood-entrance.jpg') 69% 52% / 360% auto;
+}
+.finish-option[data-finish=warm] span {filter:saturate(1.45) brightness(.83)}
+.finish-option[data-finish=dark] span {filter:brightness(.53) saturate(.8)}
+[data-glass] {display:block;font:13px 'DM Sans',sans-serif;color:var(--ink);background:transparent;border:0;padding:4px 0;min-width:66px}
+.finish-option[data-finish=graphite] span {background:linear-gradient(125deg,#676e74,#30363b)}
+.finish-option[data-finish=black] span {background:linear-gradient(125deg,#343438,#101113)}
+.finish-option[data-finish=silver] span {background:linear-gradient(125deg,#e3e6e8,#90989d)}
+.door-heading {padding-block:32px 24px}
+.door-heading h1 {font-size:clamp(36px,4.3vw,62px);letter-spacing:-.05em;margin:8px 0 0}
+.door-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,4vw,60px);padding-bottom:44px}
+.door-grid article {container-type:inline-size;justify-content:flex-start}
+.door-grid h2 {font-size:clamp(22px,2.2vw,32px);letter-spacing:-.035em;margin:0}
+.door-grid .scene-viewport {height:clamp(285px,79cqw,465px)}
+.door-grid .finish-bar {margin:0;gap:6px;padding:12px}
+.door-grid .scene-controls {padding:12px 0 0;gap:6px}
+.door-grid .scene-status {margin:10px 0}
+.door-grid .text-link {align-self:flex-start}
+@container (max-width:455px) {
+  .finish-bar {flex-wrap:wrap}
+  .finish-bar label {display:flex;width:100%;align-items:center;justify-content:space-between}
+  .door-grid .scene-controls {display:grid;grid-template-columns:repeat(3,1fr)}
+  .scene-controls label {grid-column:1/-1}
+  .scene-controls input {flex:1;min-width:0}
+  .door-grid .scene-controls button {padding:6px 3px;min-height:44px}
+}
+@media(max-width:760px){
+  .door-grid {grid-template-columns:1fr;gap:36px}
+  .door-grid article+article {border-top:1px solid var(--line);padding-top:28px}
+}
+.door-actions {display:flex;align-items:center;flex-wrap:wrap;gap:10px 20px}
+.door-actions .text-link {align-self:center;font-size:13px}
+.view-photos,.door-photos button {background:var(--blue);color:white;border:0;border-radius:30px;min-height:44px;cursor:pointer}
+.view-photos {padding:10px 19px;font:500 14px 'DM Sans',sans-serif}
+.view-photos:hover {background:var(--walnut)}
+html:has(.door-photos[open]) {overflow:hidden}
+.door-photos {margin:auto;padding:0;border:0;border-radius:16px;background:var(--paper);color:var(--ink);width:min(94vw,560px);max-width:96vw;max-height:96dvh}
+.door-photos::backdrop {background:rgba(13,20,24,.78)}
+.door-photos header,.door-photos footer {display:flex;align-items:center;justify-content:space-between;padding:8px 16px;gap:10px}
+.door-photos h2 {margin:0;font-size:clamp(16px,4vw,22px);letter-spacing:-.025em}
+.door-photos button {flex:0 0 44px;font-size:22px}
+.door-photos header button {background:transparent;color:var(--ink);font-size:30px}
+.door-photos img {display:block;width:100%;height:min(73dvh,calc(94dvh - 134px));object-fit:contain;background:#e8e6e0;touch-action:pan-y pinch-zoom}
+.door-photos footer {font-size:14px;font-variant-numeric:tabular-nums}
