@@ -78,12 +78,39 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     [0.94, 1.8, 2.66].forEach(y => box(0.954, 0.012, 0.407, -1.64, y, -0.25, joint));
     for (let i = 0; i < 6; i++) box(0.09, 3.5, 0.4, 0.9 + i * 0.17, 1.83, -0.25, metal);
     const hinge = new THREE.Group();
+    let swing = hinge;
     const product = viewport.dataset.product;
     let entrance;
     if (product) {
       const modules = { wood: 'door', graphite: 'graphite', flush: 'panels', twin: 'panels', glass: 'glass', mirror: 'mirror', champagne: 'champagne', diagonal: 'diagonal' };
       const { buildEntrance } = await import(`./products/doors/${modules[product]}.js?v=grid8`);
       entrance = await buildEntrance(THREE, model, hinge, box, requestRender, display);
+      if (display.closest('[data-pivot-doors]')) {
+        // Measure the moving panel alone, in its closed, unscaled coordinates.
+        const support = hinge.parent;
+        const closedPosition = hinge.position.clone();
+        hinge.removeFromParent();
+        hinge.position.set(0, 0, 0);
+        const bounds = new THREE.Box3().setFromObject(hinge);
+        const axis = bounds.getCenter(new THREE.Vector3());
+        axis.x = THREE.MathUtils.lerp(bounds.min.x, bounds.max.x, product === 'mirror' ? .18 : .82);
+        axis.y = 0;
+        const pivot = new THREE.Group();
+        pivot.position.copy(closedPosition).add(axis);
+        support.add(pivot);
+        swing = new THREE.Group();
+        pivot.add(swing);
+        swing.add(hinge);
+        hinge.position.copy(axis).negate();
+        // Apply variant width before rotation so wider leaves stay rigid as they turn.
+        function fitLeaf() {
+          const widthScale = Math.abs(support.scale.x);
+          pivot.scale.x = 1 / widthScale;
+          swing.scale.x = widthScale;
+        }
+        fitLeaf();
+        display.querySelector('[data-glass]')?.addEventListener('change', fitLeaf);
+      }
     } else {
       // Reference door: left sidelight, solid leaf and a full-height recessed pull.
       box(2.0, 0.11, 0.19, -0.15, 3.43, 0.05, metal);
@@ -127,7 +154,8 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       const distance = zoomed ? 5.8 : (viewport.clientWidth < 380 ? 10.3 : 9.7);
       camera.position.set(Math.sin(theta) * distance, zoomed ? 2.7 : 4.8, Math.cos(theta) * distance);
       camera.lookAt(lookAt);
-      hinge.rotation.y = door;
+      if (Math.abs(targetDoor - door) < .002) door = targetDoor;
+      swing.rotation.y = door;
       renderer.render(scene, camera);
       if (!viewport.hasAttribute('data-ready')) {
         viewport.dataset.ready = 'true';
