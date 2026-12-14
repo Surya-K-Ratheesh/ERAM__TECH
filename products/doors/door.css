@@ -43,3 +43,13 @@ html:has(.door-photos[open]) {overflow:hidden}
 .door-photos header button {background:transparent;color:var(--ink);font-size:30px}
 .door-photos img {display:block;width:100%;height:min(73dvh,calc(94dvh - 134px));object-fit:contain;background:#e8e6e0;touch-action:pan-y pinch-zoom}
 .door-photos footer {font-size:14px;font-variant-numeric:tabular-nums}
+.finish-option[data-finish=champagne] span {background:linear-gradient(125deg,#e7dccc,#af9781)}
+.door-types {display:flex;gap:clamp(20px,4vw,40px);margin-top:18px;border-bottom:1px solid var(--line)}
+.door-types a {display:flex;align-items:center;min-height:48px;border-bottom:2px solid transparent;color:var(--muted);font-size:clamp(15px,1.5vw,19px);text-decoration:none;scroll-margin-top:280px}
+.door-types a:hover {color:var(--ink)}
+.door-types:not(:has(#hinged-doors:target)) #pivot-doors,
+#hinged-doors:target {color:var(--walnut);border-color:currentColor;font-weight:600}
+.hinged-catalogue {display:none;padding-block:20px 64px}
+.hinged-catalogue p {margin:12px 0 24px}
+.door-heading:has(#hinged-doors:target) ~ .hinged-catalogue {display:block}
+.door-heading:has(#hinged-doors:target) ~ .door-grid {display:none}

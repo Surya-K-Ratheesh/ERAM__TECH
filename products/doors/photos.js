@@ -17,7 +17,7 @@ function showPhoto(index) {
 for (const button of document.querySelectorAll('.view-photos')) {
   const card = button.closest('article');
   const name = card.querySelector('h2').textContent;
-  button.setAttribute('aria-label', 'View photos of ' + name);
+  button.setAttribute('aria-label', button.textContent + ' of ' + name);
   button.onclick = () => {
     const product = card.querySelector('[data-product]').dataset.product;
     title.textContent = name;
@@ -25,6 +25,7 @@ for (const button of document.querySelectorAll('.view-photos')) {
     for (let i = 2; i <= Number(button.dataset.count); i++) {
       photos.push('/assets/' + product + '-' + i + '.jpg');
     }
+    previous.hidden = next.hidden = counter.hidden = photos.length === 1;
     showPhoto(0);
     gallery.showModal();
   };

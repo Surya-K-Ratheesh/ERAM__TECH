@@ -81,8 +81,8 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     const product = viewport.dataset.product;
     let entrance;
     if (product) {
-      const modules = { wood: 'door', graphite: 'graphite', flush: 'panels', twin: 'panels', glass: 'glass' };
-      const { buildEntrance } = await import(`./products/doors/${modules[product]}.js?v=grid5`);
+      const modules = { wood: 'door', graphite: 'graphite', flush: 'panels', twin: 'panels', glass: 'glass', mirror: 'mirror', champagne: 'champagne', diagonal: 'diagonal' };
+      const { buildEntrance } = await import(`./products/doors/${modules[product]}.js?v=grid8`);
       entrance = await buildEntrance(THREE, model, hinge, box, requestRender, display);
     } else {
       // Reference door: left sidelight, solid leaf and a full-height recessed pull.
@@ -129,6 +129,10 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       camera.lookAt(lookAt);
       hinge.rotation.y = door;
       renderer.render(scene, camera);
+      if (!viewport.hasAttribute('data-ready')) {
+        viewport.dataset.ready = 'true';
+        status.textContent = 'Concept visualization. Finishes and details are illustrative.';
+      }
       if (Math.abs(targetAngle - angle) > 0.02 || Math.abs(targetDoor - door) > 0.002) requestRender();
     }
     function requestRender() { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render); }
@@ -164,7 +168,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       const open = doorButton.getAttribute('aria-pressed') !== 'true';
       doorButton.setAttribute('aria-pressed', String(open));
       doorButton.textContent = open ? 'Close entrance' : 'Open entrance';
-      targetDoor = open ? (product ? 1.2 : -1.2) : 0;
+      targetDoor = open ? (product && product !== 'mirror' ? 1.2 : -1.2) : 0;
       requestRender();
     });
     rotation.addEventListener('input', () => { targetAngle = Number(rotation.value); requestRender(); });
@@ -208,9 +212,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       if (selector) selector.disabled = true;
       visible = false;
     });
-    viewport.dataset.ready = 'true';
-    viewport.dataset.finish = product === 'wood' ? 'natural' : 'graphite';
-    status.textContent = 'Concept visualization. Finishes and details are illustrative.';
+    viewport.dataset.finish = finishButtons.find(button => button.getAttribute('aria-pressed') === 'true').dataset.finish;
     requestRender();
   }
   // Defer the renderer until the hero approaches the viewport; the fallback is always available.
@@ -218,6 +220,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     if (!entries[0].isIntersecting) return;
     loader.disconnect();
     start().catch(() => {
+      viewport.dataset.ready = 'false';
       viewport.querySelector('canvas')?.remove();
       status.textContent = 'Static concept view. Interactive 3D is unavailable on this browser.';
     });

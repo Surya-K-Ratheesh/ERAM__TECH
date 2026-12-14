@@ -1,9 +1,5 @@
-export function buildEntrance(THREE, model, hinge, box) {
-  const finishes = { graphite: 0x262837, black: 0x111215, silver: 0xa3abb1 };
-  const frame = new THREE.MeshStandardMaterial({color:finishes.graphite, metalness:.72, roughness:.3});
-  const channel = new THREE.MeshStandardMaterial({color:0x080911, roughness:.68});
-  const nickel = new THREE.MeshStandardMaterial({color:0xd0c9bc, metalness:.78, roughness:.25});
-  // A panoramic courtyard gives the three panes a shared, view-dependent reflection.
+export function reflectiveGlass(THREE) {
+  // A panoramic courtyard gives the panes a shared, view-dependent reflection.
   const sky = document.createElement('canvas');
   sky.width = 1024;
   sky.height = 512;
@@ -26,10 +22,18 @@ export function buildEntrance(THREE, model, hinge, box) {
   const reflection = new THREE.CanvasTexture(sky);
   reflection.mapping = THREE.EquirectangularReflectionMapping;
   reflection.colorSpace = THREE.SRGBColorSpace;
-  const glass = new THREE.MeshPhysicalMaterial({
+  return new THREE.MeshPhysicalMaterial({
     color:0x607898, transparent:true, opacity:.88, depthWrite:false,
     envMap:reflection, roughness:.055, metalness:.96, clearcoat:.4, envMapIntensity:1.4
   });
+}
+
+export function buildEntrance(THREE, model, hinge, box) {
+  const finishes = { graphite: 0x262837, black: 0x111215, silver: 0xa3abb1 };
+  const frame = new THREE.MeshStandardMaterial({color:finishes.graphite, metalness:.72, roughness:.3});
+  const channel = new THREE.MeshStandardMaterial({color:0x080911, roughness:.68});
+  const nickel = new THREE.MeshStandardMaterial({color:0xd0c9bc, metalness:.78, roughness:.25});
+  const glass = reflectiveGlass(THREE);
   const surround = new THREE.Group();
   surround.position.set(-.15,1.82,.04);
   model.add(surround);
