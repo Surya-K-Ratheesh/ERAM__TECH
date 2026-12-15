@@ -2,7 +2,7 @@ import * as T from './assets/vendor/three/three.module.js';
 
 const section = document.querySelector('#manufacturing');
 const view = section.firstElementChild;
-const link = document.querySelector('.atelier-actions a[href="#entrance"]');
+const link = document.querySelector('.brand-down');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const stages = [
   [0, 'Material', 'Raw aluminum', 'Hollow profiles give the door its structure without the weight of a solid section.'],
@@ -345,13 +345,13 @@ function start(){
   addEventListener('scroll',schedule,{passive:true});
   new ResizeObserver(resize).observe(view);
   link.href='#manufacturing';
-  link.textContent='See how it’s made ↓';
+  link.setAttribute('aria-label','See how the door is made');
   renderer.domElement.addEventListener('webglcontextlost',fallback);
 }
 function fallback(){
   section.hidden=true;
   link.href='#entrance';
-  link.textContent='Explore in 3D ↓';
+  link.setAttribute('aria-label','Explore the entrance');
 }
 if(!reduced.matches){
   try{start()}catch(error){fallback();console.warn(error)}
