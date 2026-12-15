@@ -1,8 +1,8 @@
 (() => {
   const materials = {
-    aluminum: { title: 'Strong lines. Lighter possibilities.', copy: 'From carefully detailed frames to expressive facades, aluminum brings versatility and definition to architectural ideas.', image: 'windows', index: '01 / Aluminum', alt: 'Illustrative aluminum window frame concept', link: 'windows' },
-    glass: { title: 'More light. A wider perspective.', copy: 'Glass connects interior and exterior, inviting daylight into spaces through windows, overhead glazing and architectural details.', image: 'sky-light', index: '02 / Glass', alt: 'Illustrative glazed skylight concept', link: 'sky-light' },
-    steel: { title: 'Quiet strength. Refined detail.', copy: 'Stainless steel brings a considered finish to hand rails and architectural details, coordinated with the needs of the space.', image: 'hand-rails', index: '03 / Stainless steel', alt: 'Illustrative hand rail concept', link: 'hand-rails' }
+    aluminum: { title: 'Strong lines. Lighter possibilities.', copy: 'From carefully detailed frames to expressive facades, aluminum brings versatility and definition to architectural ideas.', image: 'aluminum-detail', index: '01 / Aluminum', alt: 'Champagne aluminum fins beside a dark window frame', link: 'windows' },
+    glass: { title: 'More light. A wider perspective.', copy: 'Glass connects interior and exterior, inviting daylight into spaces through windows, overhead glazing and architectural details.', image: 'grid-entrance', index: '02 / Glass', alt: 'Glass skylight with a grid of dark framing', link: 'sky-light' },
+    steel: { title: 'Quiet strength. Refined detail.', copy: 'Stainless steel brings a considered finish to hand rails and architectural details, coordinated with the needs of the space.', image: 'rails/steel-1', index: '03 / Stainless steel', alt: 'Stainless steel railing beside marble stairs', link: 'hand-rails' }
   };
   document.querySelectorAll('[data-material]').forEach(button => {
     button.addEventListener('click', () => {
@@ -12,7 +12,7 @@
       document.querySelector('[data-material-copy]').textContent = material.copy;
       document.querySelector('[data-material-index]').textContent = material.index;
       const image = document.querySelector('[data-material-image]');
-      image.src = '/assets/studies/' + material.image + '.svg';
+      image.src = '/assets/' + material.image + '.jpg';
       image.alt = material.alt;
       document.querySelector('[data-material-link]').href = '/products/' + material.link + '/';
     });

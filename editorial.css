@@ -173,3 +173,47 @@ section.atelier-hero { background: radial-gradient(ellipse at 82% 50%, #bec7d6, 
 .site-header .brand{mix-blend-mode:multiply}
 .site-footer .brand{display:inline-flex;background:white;border-radius:5px;padding:6px 10px;max-width:100%}
 @media(max-width:760px){.site-header .brand img{width:146px}.site-header .header-inner{padding-top:9px;gap:7px}}
+.product-art[data-photo]{aspect-ratio:4/3;background:#e4dfd6}
+.product-art[data-photo]::after{content:none}
+.product-art[data-photo] img{height:100%;object-fit:cover}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .product-card:hover .product-art[data-photo] img{transform:scale(1.045)}
+}
+
+/* Primary contact and installation gallery actions */
+.site-header .site-nav .nav-contact,
+.product-heading .view-photos{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  background:#c51e2e;
+  color:#fff;
+  border:0;
+  border-radius:999px;
+  box-shadow:0 4px 12px #9e152425;
+  font-weight:700;
+  text-decoration:none;
+  white-space:nowrap;
+}
+.site-header .site-nav .nav-contact:hover,
+.product-heading .view-photos:hover{background:#9d1220}
+.site-nav .nav-contact:focus-visible,
+.product-heading .view-photos:focus-visible{outline:3px solid #174b80;outline-offset:3px}
+.product-heading{display:flex;align-items:center;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;width:100%}
+.product-heading h2{flex:1 1 185px;margin:0;text-wrap:balance}
+.sky-title .product-heading{margin-bottom:8px}
+.product-heading .view-photos{padding:10px 16px;font-size:14px}
+.view-photos::before{
+  content:"";width:18px;height:18px;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M3 6h4l2-3h6l2 3h4q2 0 2 2v11q0 2-2 2H3q-2 0-2-2V8q0-2 2-2Z'/%3E%3Ccircle cx='12' cy='13' r='4'/%3E%3C/svg%3E")
+}
+@media(max-width:760px){
+  .site-header .site-nav .nav-contact{padding:8px clamp(6px,2vw,12px)!important;min-height:38px}
+}
+@container(max-width:400px){
+  .product-heading{column-gap:8px}
+  .product-heading h2{flex-basis:145px}
+  .product-heading .view-photos{font-size:13px;padding:10px 12px}
+}
+.product-art[data-photo="doors"] img{object-position:center 20%}
