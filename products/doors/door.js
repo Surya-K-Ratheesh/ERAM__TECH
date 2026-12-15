@@ -59,5 +59,5 @@ export async function buildEntrance(THREE, model, hinge, box, refresh, display) 
   selector.disabled = false;
   selector.onchange = () => { positionGlass(); refresh(); };
   const tones = {natural:0xe2c2ac, warm:0xc68b68, dark:0x825e4e};
-  return {setFinish(name) { wood.color.setHex(tones[name]); }};
+  return {glassMaterial: glazing, setFinish(name) { wood.color.setHex(tones[name]); }};
 }

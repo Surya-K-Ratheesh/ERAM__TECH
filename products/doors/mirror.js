@@ -21,7 +21,8 @@ export function buildEntrance(THREE, model, hinge, box) {
 
   // The lock sits beside the right strip. The left strip moves with the leaf.
   hinge.position.set(-.965,0,.085);
-  box(1.44,3.24,.04,.72,0,-.133,trim,hinge);
+  box(.224,3.24,.04,.112,0,-.133,trim,hinge);
+  box(.939,3.24,.04,.9705,0,-.133,trim,hinge);
   box(.224,3.24,.112,.112,0,-.056,skin,hinge);
   box(.587,3.24,.112,.7945,0,-.056,skin,hinge);
   box(.225,3.24,.112,1.3275,0,-.056,skin,hinge);
@@ -29,7 +30,6 @@ export function buildEntrance(THREE, model, hinge, box) {
   box(.03,3.24,.112,1.2,0,-.056,skin,hinge);
   for (const y of [-1.595,1.595]) box(.08,.05,.112,1.145,y,-.056,skin,hinge);
   box(.234,3.26,.155,.848,0,0,skin,frame);
-  box(.254,3.26,.04,.604,0,-.048,trim,frame);
   box(.277,3.24,.035,.3625,0,-.018,glass,hinge).castShadow = false;
   box(.254,3.26,.035,.604,0,.061,glass,frame).castShadow = false;
 
@@ -38,5 +38,5 @@ export function buildEntrance(THREE, model, hinge, box) {
   box(.014,3.14,.056,1.178,0,-.028,trim,hinge);
   box(.046,.06,.012,1.4,-.47,.006,trim,hinge);
   box(.011,.028,.008,1.4,-.47,.016,chrome,hinge);
-  return {setFinish(name) { skin.color.setHex(finishes[name]); }};
+  return {glassMaterial: glass, setFinish(name) { skin.color.setHex(finishes[name]); }};
 }

@@ -51,5 +51,5 @@ export function buildEntrance(THREE, model, hinge, box, refresh, display) {
   selector.disabled = false;
   selector.onchange = () => { configure(); refresh(); };
   const finishes = {graphite:0x42484d, black:0x1d1f23, silver:0xa3abb1};
-  return {setFinish(name) { graphite.color.setHex(finishes[name]); }};
+  return {glassMaterial: glass, setFinish(name) { graphite.color.setHex(finishes[name]); }};
 }

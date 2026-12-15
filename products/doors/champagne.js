@@ -41,5 +41,5 @@ export function buildEntrance(THREE, model, hinge, box, refresh, display) {
   orient();
   selector.disabled = false;
   selector.onchange = () => { orient(); refresh(); };
-  return {setFinish(name) { skin.color.setHex(finishes[name]); }};
+  return {glassMaterial: pane.material, setFinish(name) { skin.color.setHex(finishes[name]); }};
 }

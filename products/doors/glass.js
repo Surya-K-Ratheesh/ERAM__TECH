@@ -55,5 +55,5 @@ export function buildEntrance(THREE, model, hinge, box) {
   for (const x of [-1.115,-1.059]) box(.01,3.135,.095,x,0,-.048,frame,hinge);
   box(.055,.062,.012,-1.274,-.395,.005,channel,hinge);
   box(.012,.028,.007,-1.274,-.395,.014,nickel,hinge);
-  return {setFinish(name) { frame.color.setHex(finishes[name]); }};
+  return {glassMaterial: glass, setFinish(name) { frame.color.setHex(finishes[name]); }};
 }

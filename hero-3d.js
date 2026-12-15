@@ -1,3 +1,5 @@
+// Hinged cards share a WebGL context to avoid exhausting browser limits.
+let hingedRenderer;
 for (const display of document.querySelectorAll('.atelier-display')) {
   const viewport = display.querySelector('[data-scene]');
   const finishButtons = [...display.querySelectorAll('[data-finish]')];
@@ -8,15 +10,19 @@ for (const display of document.querySelectorAll('.atelier-display')) {
 
   async function start() {
     const THREE = await import('./assets/vendor/three/three.module.js');
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    const hinged = display.closest(".hinged-catalogue");
+    const renderer = (hinged && hingedRenderer) || new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.setClearColor(0xf2f4ee, 0);
-    renderer.domElement.setAttribute('aria-hidden', 'true');
-    viewport.append(renderer.domElement);
+    if (hinged) hingedRenderer = renderer;
+    const canvas = hinged ? document.createElement('canvas') : renderer.domElement;
+    const output = hinged && canvas.getContext('2d');
+    canvas.setAttribute('aria-hidden', 'true');
+    viewport.append(canvas);
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
@@ -83,7 +89,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     let entrance;
     if (product) {
       const modules = { wood: 'door', graphite: 'graphite', flush: 'panels', twin: 'panels', glass: 'glass', mirror: 'mirror', champagne: 'champagne', diagonal: 'diagonal' };
-      const { buildEntrance } = await import(`./products/doors/${modules[product]}.js?v=grid8`);
+      const { buildEntrance } = await import(`./products/doors/${hinged ? 'hinged' : modules[product]}.js?v=grid11`);
       entrance = await buildEntrance(THREE, model, hinge, box, requestRender, display);
       if (display.closest('[data-pivot-doors]')) {
         // Measure the moving panel alone, in its closed, unscaled coordinates.
@@ -117,6 +123,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       box(2.0, 0.085, 0.19, -0.15, 0.2, 0.05, metal);
       [-1.1, 0.82].forEach(x => box(0.095, 3.27, 0.19, x, 1.82, 0.05, metal));
       box(0.055, 3.1, 0.11, -0.70, 1.82, 0.05, metal);
+      entrance = {glassMaterial: glass, glassMode: "Transparent"};
       box(0.29, 3.07, 0.025, -0.89, 1.82, 0.07, glass);
       hinge.position.set(-0.66, 0.25, 0.09);
       model.add(hinge);
@@ -134,6 +141,11 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       const keyMetal = new THREE.MeshStandardMaterial({ color: 0xc8c4b9, metalness: 0.8, roughness: 0.3 });
       box(0.012, 0.032, 0.007, 1.31, 1.46, 0.086, keyMetal, hinge);
     }
+    // Collect only entrance panes before adding the surrounding architecture.
+    const panes = [];
+    if (entrance.glassMaterial) model.traverse(mesh => {
+      if (mesh.isMesh && mesh.material === entrance.glassMaterial) panes.push(mesh);
+    });
     // A return of glazing makes the model legible in three dimensions.
     box(0.065, 3.22, 0.065, 1.93, 1.77, -1.18, metal);
     box(0.065, 3.22, 0.065, 1.93, 1.77, 0.4, metal);
@@ -147,7 +159,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     function render() {
       frame = 0;
-      if (!visible || document.hidden) return;
+      if (!visible || document.hidden || !viewport.clientWidth || !viewport.clientHeight) return;
       angle += (targetAngle - angle) * (reduced.matches ? 1 : 0.17);
       door += (targetDoor - door) * (reduced.matches ? 1 : 0.14);
       const theta = THREE.MathUtils.degToRad(angle);
@@ -156,7 +168,15 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       camera.lookAt(lookAt);
       if (Math.abs(targetDoor - door) < .002) door = targetDoor;
       swing.rotation.y = door;
+      entrance?.setSwing?.(door);
+      if (output && (renderer.domElement.width !== canvas.width || renderer.domElement.height !== canvas.height)) {
+        renderer.setSize(viewport.clientWidth, viewport.clientHeight, false);
+      }
       renderer.render(scene, camera);
+      if (output) {
+        output.globalCompositeOperation = 'copy';
+        output.drawImage(renderer.domElement, 0, 0);
+      }
       if (!viewport.hasAttribute('data-ready')) {
         viewport.dataset.ready = 'true';
         status.textContent = 'Concept visualization. Finishes and details are illustrative.';
@@ -166,12 +186,51 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     function requestRender() { if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render); }
     const resize = new ResizeObserver(() => {
       const width = viewport.clientWidth, height = viewport.clientHeight;
-      renderer.setSize(width, height, false);
+      if (!width || !height) return;
+      if (output) {
+        canvas.width = width * renderer.getPixelRatio();
+        canvas.height = height * renderer.getPixelRatio();
+      } else renderer.setSize(width, height, false);
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       requestRender();
     });
     resize.observe(viewport);
+    if (panes.length) {
+      const label = document.createElement('label');
+      label.className = 'finish-heading glass-mode';
+      label.textContent = 'Glass';
+      const select = document.createElement('select');
+      const modes = {
+        Transparent: new THREE.MeshPhysicalMaterial({color:0x82b8ce, roughness:.06, transparent:true, opacity:.24, depthWrite:false}),
+        Opaque: new THREE.MeshStandardMaterial({color:0x263647, roughness:.32, metalness:.38}),
+        Frosted: new THREE.MeshStandardMaterial({color:0xb5c9c5, roughness:.88, transparent:true, opacity:.88, depthWrite:false})
+      };
+      if (product) modes.Reflective = entrance.glassMaterial;
+      else modes.Transparent = glass;
+      if (product === 'diagonal') {
+        for (const material of Object.values(modes)) material.side = THREE.DoubleSide;
+      }
+      for (const mode of Object.keys(modes)) select.add(new Option(mode, mode));
+      select.value = entrance.glassMode || 'Reflective';
+      label.append(select);
+      display.querySelector('.finish-bar').append(label);
+      function updateGlass() {
+        for (const pane of panes) {
+          pane.material = modes[select.value];
+          pane.castShadow = select.value === 'Opaque';
+        }
+        requestRender();
+      }
+      select.onchange = updateGlass;
+      updateGlass();
+      const layout = display.querySelector('[data-glass]');
+      if (layout) {
+        const sync = () => { select.disabled = !panes.some(pane => pane.parent.visible); };
+        layout.addEventListener('change', sync);
+        sync();
+      }
+    }
     new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) requestRender(); }, {rootMargin:'80px'}).observe(viewport);
     document.addEventListener('visibilitychange', requestRender);
     const finishes = { silver: [0xa9b6ad, 'Brushed silver', 0xb6bebc], graphite: [0x303944, 'Graphite', 0x46515f], champagne: [0xb49a70, 'Champagne', 0xbfa983] };
@@ -238,6 +297,8 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       if (zoom) zoom.disabled = true;
       const selector = display.querySelector('[data-glass]');
       if (selector) selector.disabled = true;
+      const mode = display.querySelector('.glass-mode select');
+      if (mode) mode.disabled = true;
       visible = false;
     });
     viewport.dataset.finish = finishButtons.find(button => button.getAttribute('aria-pressed') === 'true').dataset.finish;

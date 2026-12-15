@@ -49,7 +49,6 @@ html:has(.door-photos[open]) {overflow:hidden}
 .door-types a:hover {color:var(--ink)}
 .door-types:not(:has(#hinged-doors:target)) #pivot-doors,
 #hinged-doors:target {color:var(--walnut);border-color:currentColor;font-weight:600}
-.hinged-catalogue {display:none;padding-block:20px 64px}
-.hinged-catalogue p {margin:12px 0 24px}
-.door-heading:has(#hinged-doors:target) ~ .hinged-catalogue {display:block}
-.door-heading:has(#hinged-doors:target) ~ .door-grid {display:none}
+.hinged-catalogue {display:none}
+.door-heading:has(#hinged-doors:target) ~ .hinged-catalogue {display:grid}
+.door-heading:has(#hinged-doors:target) ~ [data-pivot-doors] {display:none}
