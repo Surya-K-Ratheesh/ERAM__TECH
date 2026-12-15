@@ -11,29 +11,46 @@
   place-items:center;
   isolation:isolate;
   overflow:hidden;
+  container-type:size;
 }
-.brand-cover,.brand-stage::before{
+.skyline{
   position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
+  width:max(100%,177.68cqh);
+  aspect-ratio:1672/941;
+  container-type:inline-size;
+  top:min(0px,calc(30cqh - 16.88cqw));
+  pointer-events:none;
 }
-.brand-cover{object-fit:cover;object-position:center 47%;z-index:-2}
-.brand-stage::before{
-  content:"";
-  z-index:-1;
-  background:linear-gradient(180deg,#19171024,#13161c72 50%,#10111336 76%,#11121485);
+.brand-cover,.tower{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)}
+/* Align the foreground silhouette to the native photo coordinates. */
+.tower{
+  background:url('/assets/riyadh-blue.jpg') center/cover;
+  clip-path:polygon(84.6% 48%,85% 36%,86.55% 36.4%,87.25% 35.8%,87.5% 34.1%,89.1% 35%,89.6% 48%);
 }
 #home-title{
-  text-shadow:0 2px 22px #0004;
-  align-items:center;
-  font-size:clamp(42px,8.7vw,168px);
-  font-weight:600;
-  letter-spacing:-.045em;
+  position:absolute;
+  left:28.5%;
+  top:37%;
+  transform:translateY(-50%);
+  color:white;
+  white-space:nowrap;
+  font-size:11.05cqw;
+  font-weight:800;
+  letter-spacing:-.055em;
   line-height:1;
-  position:relative;
-  z-index:2;
-  pointer-events:none;
+  text-shadow:0 3px 28px #09193333;
+}
+@media(prefers-reduced-motion:no-preference){
+  #home-title{animation:sky-in 1s ease-out}
+  @keyframes sky-in{from{opacity:0;transform:translateY(-25%)}}
+}
+@container (aspect-ratio < 3/2){
+  .skyline{left:calc(6cqw - 16cqh)}
+  #home-title{left:28%;top:39%;white-space:normal;width:3em;font-size:min(10cqw,15vw);line-height:.9}
+}
+@container (aspect-ratio < 1/1){
+  .skyline{left:calc(39cqw - 47.6cqh)}
+  #home-title{left:28%;font-size:17vw}
 }
 .brand-down{
   position:absolute;
@@ -53,10 +70,10 @@
 .entrance-copy p{max-width:350px;margin:22px 0}
 @media(max-width:760px){
   .home-intro{--nav:110px}
-  #home-title{font-size:13vw}
+
   .entrance-copy{padding-bottom:25px}
 }
 @media(max-height:520px){
-  #home-title{font-size:9vw}
+
   .brand-down{bottom:2%}
 }

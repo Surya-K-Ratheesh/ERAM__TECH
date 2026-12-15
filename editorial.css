@@ -168,3 +168,8 @@ section.atelier-hero { background: radial-gradient(ellipse at 82% 50%, #bec7d6, 
 .site-footer { background: linear-gradient(135deg, var(--sand), #e0e3e9); }
 .footer-wordmark { color: var(--walnut); }
 .footer-wordmark span { color: var(--blue); }
+
+.site-header .brand img,.site-footer .brand img{width:199px;height:auto;max-width:100%}
+.site-header .brand{mix-blend-mode:multiply}
+.site-footer .brand{display:inline-flex;background:white;border-radius:5px;padding:6px 10px;max-width:100%}
+@media(max-width:760px){.site-header .brand img{width:146px}.site-header .header-inner{padding-top:9px;gap:7px}}
