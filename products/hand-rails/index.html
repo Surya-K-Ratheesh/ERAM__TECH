@@ -7,6 +7,11 @@
 <link rel="stylesheet" href="/architecture.css?v=5">
 <link rel="stylesheet" href="/editorial.css?v=7">
 <script src="/architecture.js?v=4" defer></script>
+<link rel="stylesheet" href="/products/doors/door.css?v=photos2">
+<link rel="stylesheet" href="/hero-3d.css?v=2">
+<link rel="stylesheet" href="/products/sky-light/sky.css?v=2">
+<script type="module" src="./rails.js"></script>
+<script src="/products/doors/photos.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,8 +22,150 @@
 <a href="/projects/">Projects</a><a class="nav-contact" href="/contact/">Contact Us <span class="arrow" aria-hidden="true">&#8599;</span></a>
 </nav></div></header>
 <main id="main">
- <div class="wrap category-showcase"><section class="page-intro"><span class="crumb"><a href="/products/">Products</a> / Hand Rails</span><span class="eyebrow">Product system / 04</span><h1>Hand Rails</h1><p class="lead">Aluminum, glass and stainless steel detailing for stairs and balconies.</p></section><span class="product-art"><img src="/assets/studies/hand-rails.svg" width="400" height="300" loading="lazy" alt="Illustrative hand rails concept, not a technical specification"></span></div>
- <section class="wrap story section"><div><span class="eyebrow">Category overview</span><h2>Considered around<br>your requirements.</h2><div class="intro-copy"><p>Speak with our team about the dimensions, finishes, materials and installation needs for your hand rails project. Detailed product options will be added to this category as the catalogue expands.</p><a class="button" href="/contact/">Discuss your requirements<span class="arrow" aria-hidden="true">&#8599;</span></a></div></div><div class="placeholder"><span class="status">Future expansion</span><h2>Product details coming soon.</h2><p>This area is reserved for approved product images, descriptions, variants and technical specifications.</p></div></section>
+ <div class="wrap door-heading"><a class="eyebrow" href="/products/">Products</a><h1>Hand Rails</h1></div>
+ <div class="wrap sky-catalogue">
+  <article class="sky-study" aria-labelledby="smoked">
+    <div class="sky-title"><h2 id="smoked">Tinted glass stairs</h2></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="rails/smoked" aria-label="Tinted glass stairs. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/rails/smoked-1.jpg" alt="Tinted glass stairs" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-15" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option selected>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option selected>Graphite</option><option>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <button class="view-photos" data-count="4" aria-haspopup="dialog">View photos</button>
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+  <article class="sky-study" aria-labelledby="clear">
+    <div class="sky-title"><h2 id="clear">Clear glass stairs</h2></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="rails/clear" aria-label="Clear glass stairs. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/rails/clear-1.jpg" alt="Clear glass stairs" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-15" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <button class="view-photos" data-count="5" aria-haspopup="dialog">View photos</button>
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+  <article class="sky-study" aria-labelledby="curved">
+    <div class="sky-title"><h2 id="curved">Curved timber handrail</h2></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="rails/curved" aria-label="Curved timber handrail. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/rails/curved-1.jpg" alt="Curved timber handrail" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-15" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option>Smoked</option><option>Frosted</option></select></label>
+      <label>Timber finish<select data-control="finish" disabled><option>Walnut</option><option>Oak</option><option>Espresso</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <button class="view-photos" data-count="2" aria-haspopup="dialog">View photos</button>
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+  <article class="sky-study" aria-labelledby="balcony">
+    <div class="sky-title"><h2 id="balcony">Glass balconies</h2></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="rails/balcony" aria-label="Glass balconies. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/rails/balcony-1.jpg" alt="Glass balconies" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="29" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option selected>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option selected>Graphite</option><option>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <button class="view-photos" data-count="3" aria-haspopup="dialog">View photos</button>
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+  <article class="sky-study" aria-labelledby="terrace">
+    <div class="sky-title"><h2 id="terrace">Rooftop glass railings</h2></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="rails/terrace" aria-label="Rooftop glass railings. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/rails/terrace-1.jpg" alt="Rooftop glass railings" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="29" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <button class="view-photos" data-count="3" aria-haspopup="dialog">View photos</button>
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+  <article class="sky-study" aria-labelledby="steel">
+    <div class="sky-title"><h2 id="steel">Horizontal steel rails</h2></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="rails/steel" aria-label="Horizontal steel rails. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/rails/steel-1.jpg" alt="Horizontal steel rails" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-15" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <button class="view-photos" data-count="1" aria-haspopup="dialog">View photos</button>
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+ </div>
+ <dialog class="door-photos" aria-labelledby="photo-title">
+  <header><h2 id="photo-title"></h2><button aria-label="Close photos" autofocus>×</button></header>
+  <img alt="">
+  <footer>
+    <button aria-label="Previous photo">←</button>
+    <span aria-live="polite"></span>
+    <button aria-label="Next photo">→</button>
+  </footer>
+</dialog>
  <section class="wrap section"><h2 class="editorial-heading">Explore other systems.</h2><nav class="category-links" aria-label="Product categories"><a href="/products/windows/">Windows</a><a href="/products/doors/">Doors</a><a href="/products/cladding/">Cladding</a><a href="/products/hand-rails/" aria-current="page">Hand Rails</a><a href="/products/sky-light/">Sky Light</a><a href="/products/garage-doors/">Garage Doors</a><a href="/products/rollup-shutters/">Rollup Shutters</a></nav></section></main>
 <section class="cta wrap"><div><span class="eyebrow">Your vision. Our expertise.</span><h2>Let's build<br>something exceptional.</h2></div><a class="button" href="/contact/">Start a conversation<span class="arrow" aria-hidden="true">&#8599;</span></a></section>
 <footer class="site-footer"><div class="wrap"><div class="footer-wordmark" aria-hidden="true">ERAM <span>TECH.</span></div><div class="footer-grid"><div><a class="brand" href="/" aria-label="Eram Tech home"><img src="/edited-photo.png" width="37" height="39" alt=""><span><strong>ERAM TECH</strong><small>ALUMINUM &amp; GLASS</small></span></a><p>Professional aluminum, glass and stainless steel fabrication for architectural projects across Saudi Arabia.</p></div>
