@@ -40,11 +40,23 @@
   line-height:1;
   text-shadow:0 3px 28px #09193333;
 }
+#home-title span{
+  position:absolute;
+  top:105%;
+  left:.32em;
+  white-space:nowrap;
+  font-size:.155em;
+  font-weight:600;
+  letter-spacing:.26em;
+  line-height:1.25;
+  text-shadow:0 1px 5px #142033b3;
+}
 @media(prefers-reduced-motion:no-preference){
   #home-title{animation:sky-in 1s ease-out}
   @keyframes sky-in{from{opacity:0;transform:translateY(-25%)}}
 }
 @container (aspect-ratio < 3/2){
+  #home-title span{font-size:.18em;letter-spacing:.115em;top:109%}
   .skyline{left:calc(6cqw - 16cqh)}
   #home-title{left:28%;top:39%;white-space:normal;width:3em;font-size:min(10cqw,15vw);line-height:.9}
 }

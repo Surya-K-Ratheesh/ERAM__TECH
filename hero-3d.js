@@ -54,9 +54,8 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     darkbox.geometry.dispose(); darkbox.material.dispose();
 
     const metal = new THREE.MeshStandardMaterial({ color: 0x303944, metalness: 0.88, roughness: 0.27 });
-    const doorSkin = new THREE.MeshStandardMaterial({ color: 0x46515f, metalness: 0.25, roughness: 0.57 });
+    const doorSkin = new THREE.MeshStandardMaterial({ color: 0x414345, metalness: 0.25, roughness: 0.57 });
     const recess = new THREE.MeshStandardMaterial({ color: 0x10171e, metalness: 0.25, roughness: 0.65 });
-    const inset = new THREE.MeshStandardMaterial({ color: 0x35473c, roughness: 0.5, metalness: 0.45 });
     const stone = new THREE.MeshStandardMaterial({ color: 0xe7e2d5, roughness: 0.94 });
     const plinth = new THREE.MeshStandardMaterial({ color: 0xe1e1d5, roughness: 0.87 });
     const glass = new THREE.MeshPhysicalMaterial({ color: 0xb5d5ce, metalness: 0.05, roughness: 0.07, transparent: true, opacity: 0.33, side: THREE.DoubleSide, depthWrite: false, envMapIntensity: 1.5 });
@@ -118,28 +117,41 @@ for (const display of document.querySelectorAll('.atelier-display')) {
         display.querySelector('[data-glass]')?.addEventListener('change', fitLeaf);
       }
     } else {
-      // Reference door: left sidelight, solid leaf and a full-height recessed pull.
-      box(2.0, 0.11, 0.19, -0.15, 3.43, 0.05, metal);
-      box(2.0, 0.085, 0.19, -0.15, 0.2, 0.05, metal);
-      [-1.1, 0.82].forEach(x => box(0.095, 3.27, 0.19, x, 1.82, 0.05, metal));
-      box(0.055, 3.1, 0.11, -0.70, 1.82, 0.05, metal);
-      entrance = {glassMaterial: glass, glassMode: "Transparent"};
-      box(0.29, 3.07, 0.025, -0.89, 1.82, 0.07, glass);
-      hinge.position.set(-0.66, 0.25, 0.09);
-      model.add(hinge);
-      box(1.40, 3.12, 0.035, 0.70, 1.56, -0.06, doorSkin, hinge);
-      box(0.91, 3.12, 0.11, 0.455, 1.56, 0.005, doorSkin, hinge);
-      box(0.32, 3.12, 0.11, 1.24, 1.56, 0.005, doorSkin, hinge);
-      box(0.17, 3.0, 0.012, 0.995, 1.56, -0.035, recess, hinge);
-      [0.03, 3.09].forEach(y => box(0.17, 0.06, 0.11, 0.995, y, 0.005, doorSkin, hinge));
-      box(0.018, 3.0, 0.075, 1.071, 1.56, 0.01, inset, hinge);
-      const lock = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.015, 20), inset);
-      lock.rotation.x = Math.PI / 2;
-      lock.position.set(1.31, 1.46, 0.075);
-      lock.castShadow = true;
-      hinge.add(lock);
-      const keyMetal = new THREE.MeshStandardMaterial({ color: 0xc8c4b9, metalness: 0.8, roughness: 0.3 });
-      box(0.012, 0.032, 0.007, 1.31, 1.46, 0.086, keyMetal, hinge);
+      // Match the completed assembly in manufacturing.js in frame-local coordinates.
+      const frame = new THREE.Group();
+      frame.position.set(-.15,1.825,.05);
+      model.add(frame);
+      for (const sign of [-1,1]) {
+        box(.084,3.42,.16,sign*.972,0,0,doorSkin,frame);
+        box(1.86,.08,.16,0,sign*1.67,0,doorSkin,frame);
+      }
+      box(.037,3.26,.146,.692,0,0,doorSkin,frame);
+      box(1.6,.32,.134,-.13,1.46,0,doorSkin,frame);
+      box(.29,.29,.141,-.46,1.46,0,recess,frame);
+      box(1.6,.024,.134,-.13,1.288,-.014,metal,frame);
+      const pane = new THREE.MeshPhysicalMaterial({color:0x09182b,metalness:.42,roughness:.09,transparent:true,opacity:.97});
+      entrance = {glassMaterial:pane,glassMode:'Reflective'};
+      box(.218,3.25,.04,.82,0,0,pane,frame).castShadow = false;
+
+      const pivotX = .39;
+      frame.add(hinge);
+      hinge.position.x = pivotX;
+      const leaf = new THREE.Group();
+      leaf.position.x = -pivotX;
+      hinge.add(leaf);
+      box(.32,2.89,.134,-.765,-.17,0,doorSkin,leaf);
+      box(.985,2.89,.134,.177,-.17,0,doorSkin,leaf);
+      box(.29,2.89,.026,-.46,-.17,-.052,recess,leaf);
+      for (const y of [-1.46,1.13]) box(.29,.29,.141,-.46,y,0,recess,leaf);
+      for (const x of [-.59,-.33]) box(.029,2.4,.145,x,-.16,0,recess,leaf);
+      box(.232,2.32,.014,-.46,-.16,-.034,new THREE.MeshStandardMaterial({color:0x060504}),leaf);
+      box(.075,.08,.018,-.866,-.4,.075,recess,leaf);
+      const brass = new THREE.MeshStandardMaterial({color:0xc39a56,metalness:.55,roughness:.32});
+      const lock = new THREE.Mesh(new THREE.CylinderGeometry(.021,.021,.014,24),brass);
+      lock.rotation.x = Math.PI/2;
+      lock.position.set(-.866,-.4,.087);
+      leaf.add(lock);
+      box(.005,.028,.003,-.866,-.4,.095,recess,leaf);
     }
     // Collect only entrance panes before adding the surrounding architecture.
     const panes = [];
@@ -206,8 +218,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
         Opaque: new THREE.MeshStandardMaterial({color:0x263647, roughness:.32, metalness:.38}),
         Frosted: new THREE.MeshStandardMaterial({color:0xb5c9c5, roughness:.88, transparent:true, opacity:.88, depthWrite:false})
       };
-      if (product) modes.Reflective = entrance.glassMaterial;
-      else modes.Transparent = glass;
+      modes.Reflective = entrance.glassMaterial;
       if (product === 'diagonal') {
         for (const material of Object.values(modes)) material.side = THREE.DoubleSide;
       }
@@ -233,7 +244,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     }
     new IntersectionObserver(entries => { visible = entries[0].isIntersecting; if (visible) requestRender(); }, {rootMargin:'80px'}).observe(viewport);
     document.addEventListener('visibilitychange', requestRender);
-    const finishes = { silver: [0xa9b6ad, 'Brushed silver', 0xb6bebc], graphite: [0x303944, 'Graphite', 0x46515f], champagne: [0xb49a70, 'Champagne', 0xbfa983] };
+    const finishes = { silver: [0xa9b6ad, 'Brushed silver', 0xb6bebc], graphite: [0x303944, 'Graphite', 0x414345], champagne: [0xb49a70, 'Champagne', 0xbfa983] };
     finishButtons.forEach(button => {
       button.disabled = false;
       button.addEventListener('click', () => {
@@ -255,7 +266,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       const open = doorButton.getAttribute('aria-pressed') !== 'true';
       doorButton.setAttribute('aria-pressed', String(open));
       doorButton.textContent = open ? 'Close entrance' : 'Open entrance';
-      targetDoor = open ? (product && product !== 'mirror' ? 1.2 : -1.2) : 0;
+      targetDoor = open ? (product === 'mirror' ? -1.2 : 1.2) : 0;
       requestRender();
     });
     rotation.addEventListener('input', () => { targetAngle = Number(rotation.value); requestRender(); });
