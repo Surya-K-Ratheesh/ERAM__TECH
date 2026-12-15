@@ -1,0 +1,29 @@
+#manufacturing{--stage:calc(100svh - var(--header));height:calc(var(--stage) + 570svh);scroll-margin-top:var(--header);color:#fff;background:#101418}
+.manufacturing-view{position:sticky;top:var(--header);height:var(--stage);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 68% 42%,var(--sky),#34363f 56%,var(--walnut))}
+.manufacturing-view canvas,.manufacturing-view::after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.manufacturing-view::after{content:"";z-index:-1;background:linear-gradient(90deg,#211c1adb,transparent 61%),linear-gradient(#080a0d99,transparent 22%,transparent 60%,#211c1ad9)}
+.manufacturing-top,.manufacturing-footer,.manufacturing-title{position:absolute;left:5%;right:5%}
+.manufacturing-top,.manufacturing-footer{display:flex;align-items:center;gap:12px;font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.manufacturing-top{top:4%;justify-content:space-between}
+.manufacturing-view a{padding-block:12px;color:white}
+.manufacturing-view a:hover{text-decoration:underline}
+.manufacturing-title{bottom:23%;pointer-events:none;text-shadow:0 2px 20px #14110f88}
+.manufacturing-title span{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--sand)}
+.manufacturing-title span::before{content:"";display:inline-block;background:currentColor;width:34px;height:1px;vertical-align:middle;margin-right:14px}
+.manufacturing-title h2{font-size:clamp(44px,5.5vw,98px);letter-spacing:-.055em;line-height:1.04;margin:14px 0 16px}
+.manufacturing-title p{color:white;font-size:clamp(14px,1.1vw,19px);max-width:32ch;line-height:1.55}
+.manufacturing-footer{bottom:5%}
+.manufacturing-track{height:2px;flex:1;background:#fff5;margin:0 2vw}
+.manufacturing-track div{height:100%;background:var(--sand);transform-origin:left}
+.manufacturing-footer button{border:1px solid #fffa;border-radius:50%;width:46px;height:46px;color:white;background:#0003;font-size:22px}
+.manufacturing-footer button:hover{background:white;color:#222}
+.manufacturing-footer button:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){
+ .manufacturing-view::after{background:linear-gradient(#080b10a8,transparent 20%,transparent 39%,#080b10e6 79%,#080b10)}
+ .manufacturing-top,.manufacturing-footer{font-size:9px;letter-spacing:.08em;gap:6px}
+ .manufacturing-title{bottom:17%}
+ .manufacturing-title h2{font-size:10vw;margin:8px 0}
+ .manufacturing-title p{max-width:36ch}
+}
+@media(max-height:500px){.manufacturing-title{bottom:26%}.manufacturing-title h2{font-size:30px;margin:4px 0}.manufacturing-top{top:0}.manufacturing-title p{font-size:12px}}
+@media(prefers-reduced-motion:reduce){#manufacturing{display:none}}
