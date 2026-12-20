@@ -248,7 +248,8 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     finishButtons.forEach(button => {
       button.disabled = false;
       button.addEventListener('click', () => {
-        const name = button.getAttribute('aria-label');
+        const finish = button.dataset.finish;
+        const name = product ? finish[0].toUpperCase() + finish.slice(1) : finishes[finish][1];
         if (product) entrance.setFinish(button.dataset.finish);
         else {
           const [color, , panelColor] = finishes[button.dataset.finish];

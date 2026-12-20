@@ -1,0 +1,55 @@
+.language-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 14px;
+  min-height: 40px;
+  border: 1px solid #616f84;
+  border-radius: 24px;
+  color: #283c58;
+  background: transparent;
+  font: 600 14px/1.4 Arial, sans-serif;
+  cursor: pointer;
+}
+.language-switch::before {
+  content: '';
+  width: 15px;
+  height: 15px;
+  border: 1px solid;
+  border-radius: 50%;
+  background: linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat,
+    radial-gradient(ellipse 27% 53%, transparent 76%, currentColor 80% 95%, transparent 100%);
+}
+.language-switch:is(:hover,:focus-visible) { background: #283c58; color: white; }
+.site-header .header-inner { direction: ltr; }
+.header-inner .site-nav { margin-inline-start: auto; }
+html[dir=rtl] body, html[dir=rtl] body *:not(.language-switch) {
+  font-family: Tahoma, Arial, sans-serif;
+  letter-spacing: normal;
+}
+html[dir=rtl] :is(h1,h2,h3,h4,button,label,select) { line-height: 1.45; }
+html[dir=rtl] :is(p,li) { line-height: 1.85; }
+html[dir=rtl] :is(a[href^="tel:"],a[href^="mailto:"],input[type=email],input[type=range],.skyline) { direction: ltr; unicode-bidi: isolate; }
+html[dir=rtl] #home-title { direction: rtl; font-size: 10cqw; line-height: 1.4; font-weight: bold; }
+html[dir=rtl] #home-title span { right: 0; left: auto; top: 98%; font-size: .26em; }
+@container (aspect-ratio < 1/1) {
+  html[dir=rtl] #home-title { font-size: 15vw; width: 3.5em; line-height: 1.2; }
+  html[dir=rtl] #home-title span { top: 110%; }
+}
+@media (min-width:761px) and (max-width:1000px) {
+  .site-header .header-inner, .site-header .site-nav { gap: 12px; }
+  .site-header .brand img { width: 142px; }
+}
+@media (max-width:760px) {
+  .site-header .header-inner { position: relative; }
+  .site-header .brand { align-self: flex-start; }
+  .language-switch { position: absolute; inset-inline-end: 0; top: 10px; }
+}
+
+html[dir=rtl] .door-photos footer { direction: ltr; }
+html[dir=rtl] .manufacturing-track div { transform-origin: right; }
+html[dir=rtl] .manufacturing-footer button { transform: scaleX(-1); }
+@media (min-width:761px) {
+  html[dir=rtl] .manufacturing-title { right: auto; width: 37%; }
+}
