@@ -1,5 +1,14 @@
 (() => {
   const arabic = {
+    "Cutting saw": "منشار القطع",
+    "Twin-head saw": "منشار مزدوج الرأس",
+    "Drill press": "مثقاب عمودي",
+    "Bench equipment": "معدات الطاولة",
+    "Machining station": "محطة التشغيل",
+    "Workshop overview": "نظرة عامة على الورشة",
+    "Inside the": "جولة داخل",
+    "workshop.": "الورشة",
+    "Follow the aluminum from the cutting saw to the drill press. Select a photograph for a closer look.": "تتبّع مراحل تجهيز الألمنيوم من منشار القطع إلى المثقاب العمودي. اختر صورة لمعاينة التفاصيل.",
     'Graphite entrance door with a narrow right glass sidelight and recessed handle': 'باب جرافيتي بمقبض غائر وزجاج جانبي ضيق على اليمين',
     'Full exterior of the Eram Tech Aluminum workshop in Saudi Arabia': 'واجهة ورشة إرم التقنية للألمنيوم في السعودية',
     'Full exterior of the Eram Tech Aluminum workshop with red and silver cladding in Saudi Arabia': 'واجهة ورشة إرم التقنية في السعودية بتكسية حمراء وفضية',

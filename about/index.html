@@ -9,6 +9,8 @@
 <script src="/architecture.js?v=4" defer></script>
 <link rel="stylesheet" href="/language.css">
 <script src="/language.js" defer></script>
+<link rel="stylesheet" href="/about/workshop.css">
+<script defer src="/about/workshop.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -20,10 +22,55 @@
 </nav></div></header>
 <main id="main">
 <section class="page-intro wrap"><span class="eyebrow">01 / About us</span><h1>Craftsmanship.<br>With a shared purpose.</h1><p class="lead">A professionally managed fabrication company bringing together the people, machinery and practical expertise behind your architecture.</p></section>
-<div class="wrap"><figure class="hero-figure"><img class="full-photo" src="/assets/workshop-forecourt.jpg" width="1448" height="1086" alt="Full exterior of the Eram Tech Aluminum workshop with red and silver cladding in Saudi Arabia" fetchpriority="high"><figcaption class="photo-caption"><span>The Eram Tech Aluminum facility</span><span>Kingdom of Saudi Arabia</span></figcaption></figure></div>
-<section class="section wrap story"><div><span class="eyebrow">Our story</span><h2>Rooted in the Kingdom.<br>Built around your vision.</h2></div><div><p>Eram Aluminum is a continuously growing aluminum fabrication company based in Saudi Arabia, with clientele across the Middle East. We supply and install aluminum, glass and stainless steel for multistory buildings, villas and showrooms.</p><p>Our work brings together the requirements of clients, consultants and architects, supported by experienced staff and professional management.</p></div></section>
+<figure class="wrap facility-photo">
+  <img src="/assets/workshop/overview.jpg" width="1600" height="900" fetchpriority="high" alt="Workshop overview">
+  <figcaption class="photo-caption"><span>The Eram Tech Aluminum facility</span><span>Kingdom of Saudi Arabia</span></figcaption>
+</figure>
+<section id="story" class="section wrap story"><div><span class="eyebrow">Our story</span><h2>Rooted in the Kingdom.<br>Built around your vision.</h2></div><div><p>Eram Aluminum is a continuously growing aluminum fabrication company based in Saudi Arabia, with clientele across the Middle East. We supply and install aluminum, glass and stainless steel for multistory buildings, villas and showrooms.</p><p>Our work brings together the requirements of clients, consultants and architects, supported by experienced staff and professional management.</p></div></section>
 <section class="soft-section section"><div class="wrap story"><div><span class="eyebrow">Our mission</span><h2>To make considered design<br>a well-built reality.</h2></div><p>We aim to deliver dependable aluminum, glass and stainless steel solutions through careful coordination, skilled fabrication and attentive installation. We work with each project team to understand the scope and carry that intent through to the site.</p></div></section>
-<section class="section wrap"><div class="section-top"><div><span class="eyebrow">Our infrastructure</span><h2>The capability behind the craft.</h2></div></div><div class="features"><article class="feature"><span class="number">01 / QUALITY</span><h3>Considered in every detail.</h3><p>A focus on client requirements, from material selection and design coordination to the final installation.</p></article><article class="feature"><span class="number">02 / INFRASTRUCTURE</span><h3>Workshop-backed delivery.</h3><p>Comprehensive workshop facilities and pneumatic machinery support our fabrication and assembly work.</p></article><article class="feature"><span class="number">03 / PEOPLE</span><h3>Experience that connects.</h3><p>Designers, technicians, foremen and site supervisors working together under professional management.</p></article></div></section>
+
+<section id="workshop" class="wrap section" aria-labelledby="workshop-title">
+  <div class="facility-intro">
+    <div>
+      <span class="eyebrow">Our infrastructure</span>
+      <h2 id="workshop-title">Inside the <em>workshop.</em></h2>
+      <p>Follow the aluminum from the cutting saw to the drill press. Select a photograph for a closer look.</p>
+    </div>
+    <img loading="lazy" src="/assets/workshop-forecourt.jpg" width="1448" height="1086" alt="Full exterior of the Eram Tech Aluminum workshop with red and silver cladding in Saudi Arabia">
+  </div>
+  <div class="equipment-grid">
+    <button type="button" aria-haspopup="dialog" class="equipment">
+      <img loading="lazy" src="/assets/workshop/cutting-clean.jpg" width="1122" height="1402" alt="">
+      <span>Cutting saw</span>
+    </button>
+    <button type="button" aria-haspopup="dialog" class="equipment">
+      <img loading="lazy" src="/assets/workshop/twin-clean.jpg" width="1122" height="1402" alt="">
+      <span>Twin-head saw</span>
+    </button>
+    <button type="button" aria-haspopup="dialog" class="equipment">
+      <img loading="lazy" src="/assets/workshop/drill-clean.jpg" width="1122" height="1402" alt="">
+      <span>Drill press</span>
+    </button>
+    <button type="button" aria-haspopup="dialog" class="equipment">
+      <img loading="lazy" src="/assets/workshop/bench-clean.jpg" width="1122" height="1402" alt="">
+      <span>Bench equipment</span>
+    </button>
+    <button type="button" aria-haspopup="dialog" class="equipment">
+      <img loading="lazy" src="/assets/workshop/machining-clean.jpg" width="1122" height="1402" alt="">
+      <span>Machining station</span>
+    </button>
+  </div>
+  <dialog class="workshop-view" aria-labelledby="station-title">
+    <button type="button" class="dismiss" aria-label="Close photos" autofocus>×</button>
+    <img alt="">
+    <div class="station-bar">
+      <button type="button" aria-label="Previous photo">←</button>
+      <div aria-live="polite"><strong id="station-title"></strong><small dir="ltr"></small></div>
+      <button type="button" aria-label="Next photo">→</button>
+    </div>
+  </dialog>
+</section>
+<section class="section wrap workshop-values"><div class="features"><article class="feature"><span class="number">01 / QUALITY</span><h3>Considered in every detail.</h3><p>A focus on client requirements, from material selection and design coordination to the final installation.</p></article><article class="feature"><span class="number">02 / INFRASTRUCTURE</span><h3>Workshop-backed delivery.</h3><p>Comprehensive workshop facilities and pneumatic machinery support our fabrication and assembly work.</p></article><article class="feature"><span class="number">03 / PEOPLE</span><h3>Experience that connects.</h3><p>Designers, technicians, foremen and site supervisors working together under professional management.</p></article></div></section>
 <section class="section wrap"><div class="section-top"><div><span class="eyebrow">Our people</span><h2>One team. Every stage.</h2></div></div><div class="team-grid"><article class="feature"><span class="number">01</span><h3>Design</h3><p>Technical detailing and coordination for buildability.</p></article><article class="feature"><span class="number">02</span><h3>Sales</h3><p>Quotation support and clear communication with clients.</p></article><article class="feature"><span class="number">03</span><h3>Site supervision</h3><p>Foremen and supervisors coordinating work at the project site.</p></article><article class="feature"><span class="number">04</span><h3>Technicians</h3><p>Experienced fabrication, assembly and installation staff.</p></article></div></section></main>
 <section class="cta wrap"><div><span class="eyebrow">Your vision. Our expertise.</span><h2>Let's build<br>something exceptional.</h2></div><a class="button" href="/contact/">Start a conversation<span class="arrow" aria-hidden="true">&#8599;</span></a></section>
 <footer class="site-footer"><div class="wrap"><div class="footer-wordmark" aria-hidden="true">ERAM <span>TECH.</span></div><div class="footer-grid"><div><a class="brand" href="/" aria-label="Eram Tech home"><img src="/assets/eram-logo.svg" width="199" height="60" alt="Eram Tech Aluminium Solutions"></a><p>Professional aluminum, glass and stainless steel fabrication for architectural projects across Saudi Arabia.</p></div>
