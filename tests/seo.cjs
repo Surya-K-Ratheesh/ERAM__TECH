@@ -19,7 +19,7 @@ function sitemap(origin) {
 }
 module.exports = {sitemap};
 if (require.main === module) {
-  const url = process.argv[2] ? new URL(process.argv[2]) : null;
+  const url = new URL(process.argv[2] || 'https://www.eramtechksa.com');
   if (url && (url.protocol !== 'https:' || url.href !== url.origin+'/')) throw Error('Supply the HTTPS site origin only');
   const origin = url?.origin || '';
   const products = Object.keys(pages).filter(p=>p.startsWith('/products/') && p!='/products/');
@@ -27,7 +27,7 @@ if (require.main === module) {
     '@type':'LocalBusiness','@id':origin+'/#business',name:'Eram Tech',
     url:origin+'/',logo:origin+'/assets/eram-logo.svg',image:origin+'/assets/workshop-forecourt.jpg',
     telephone:'+966542318339',email:'info@eramtech.co',areaServed:'Saudi Arabia',
-    address:{'@type':'PostalAddress',addressCountry:'SA'},
+    address:{'@type':'PostalAddress',addressLocality:'Dammam',addressRegion:'Eastern Province',addressCountry:'SA'},
     geo:{'@type':'GeoCoordinates',latitude:26.448895,longitude:50.039623},
     hasMap:'https://maps.google.com/?q=26.448895,50.039623',
     sameAs:['https://www.instagram.com/eramtech_ksa/'],
@@ -36,17 +36,17 @@ if (require.main === module) {
   const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;');
   const images = {
     '/products/doors/':'wood-entrance.jpg','/products/hand-rails/':'rails/smoked-1.jpg',
-    '/products/sky-light/':'grid-entrance.jpg','/products/windows/':'previews/window.jpg',
+    '/products/sky-light/':'grid-entrance.jpg','/products/windows/':'windows/terrace-1.jpg',
     '/products/garage-doors/':'previews/garage.jpg','/products/rollup-shutters/':'previews/shutter.jpg',
     '/products/cladding/':'aluminum-detail.jpg','/projects/':'stair-window.jpg','/about/':'workshop/overview.jpg'
   };
   for(const [path,[en,ar,desc,descAr]] of Object.entries(pages)){
     const file='.'+path+'index.html';
     const page={'@type':({'/contact/':'ContactPage','/about/':'AboutPage','/products/':'CollectionPage','/projects/':'CollectionPage'})[path]||'WebPage',
-      name:en,alternateName:ar,url:origin+path,publisher:{'@id':business['@id']}};
+      name:en,alternateName:ar,description:desc,inLanguage:'en',url:origin+path,publisher:{'@id':business['@id']}};
     if(products.includes(path)) page.mainEntity={'@type':'Service',serviceType:en,provider:page.publisher,areaServed:'Saudi Arabia'};
     const graph=[page];
-    if(['/','/about/','/contact/'].includes(path)) graph.push(business);
+    graph.push(business);
     if(path==='/') graph.push({'@type':'WebSite',name:'Eram Tech',url:origin+'/',inLanguage:['en','ar'],publisher:page.publisher});
     const head=[
       '<title data-ar="'+ar+' | إرم التقنية">'+escape(en)+' | Eram Tech</title>',
@@ -59,6 +59,7 @@ if (require.main === module) {
       '<meta property="og:image" content="'+origin+'/assets/'+(images[path]||'workshop-forecourt.jpg')+'">',
       '<meta property="og:url" content="'+origin+path+'">',
       '<meta name="twitter:card" content="summary_large_image">',
+      '<link rel="canonical" href="'+origin+path+'">',
       ...(origin?['<link rel="alternate" hreflang="en" href="'+origin+path+'">','<link rel="alternate" hreflang="ar" href="'+origin+path+'?lang=ar">']:[]),
       '<script type="application/ld+json">'+JSON.stringify({'@context':'https://schema.org','@graph':graph})+'</script>'
     ].join('\n');
