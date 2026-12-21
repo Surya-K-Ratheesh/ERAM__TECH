@@ -11,3 +11,21 @@
 @media(max-width:760px){.wrap{width:calc(100% - 36px)}.site-header{position:sticky;top:0;background:var(--paper)}.header-inner{flex-direction:column;min-height:0;padding-block:12px 0;gap:10px}.site-nav{width:100%;display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:0;border-top:1px solid var(--line);font-size:clamp(11px,2.8vw,13px)}.site-nav>a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:12px 3px;white-space:nowrap}.site-nav .nav-contact{margin:0;padding:12px 3px!important;border:0;border-radius:0}.site-nav .nav-contact .arrow{display:none}.hero{padding-top:35px}.hero-heading{display:block}.hero-intro{max-width:500px;margin-top:25px}.hero-intro p{margin-bottom:18px}.hero h1{font-size:clamp(45px,9.5vw,72px)}.section{padding-block:55px}.intro-grid,.story,.contact-layout{grid-template-columns:1fr;gap:25px}.features{gap:22px}.feature h3{font-size:20px}.feature p{font-size:13px}.section-top{align-items:flex-start}.cta{padding:30px;flex-direction:column;align-items:flex-start;margin-bottom:45px}.footer-grid{grid-template-columns:1fr 1fr;gap:30px}.footer-grid>div:last-child{grid-column:auto}.page-intro{padding-block:40px}.project-grid{grid-template-columns:1fr}.project-slot{min-height:190px}.photo-caption{font-size:10px}.kingdom{align-items:flex-start;flex-direction:column;gap:10px}.contact-form{padding:25px}.full-photo{border-radius:16px}}
 @media(max-width:480px){.brand strong{font-size:18px}.brand small{font-size:8px}.brand img{width:31px;height:34px}.hero h1{font-size:clamp(40px,11.5vw,55px)}.hero-heading{padding-bottom:25px}.features,.team-grid,.product-grid{grid-template-columns:1fr}.feature .number{margin-bottom:15px}.section-top{flex-direction:column;gap:12px}.product-card{min-height:220px;padding:25px}.photo-caption{flex-wrap:wrap;gap:6px}.editorial-heading{font-size:29px;letter-spacing:-1px}.footer-grid{gap:30px 15px}.footer-grid>div:first-child{grid-column:1/-1}.footer-bottom{flex-direction:column;gap:10px}.placeholder{padding:28px}.page-intro h1{font-size:43px}.cta{padding:25px}.story h2{font-size:30px}.contact-form{padding:20px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.whatsapp-chat{
+  position:fixed;
+  right:max(16px,env(safe-area-inset-right));
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:40;
+  display:grid;
+  place-items:center;
+  width:clamp(50px,4vw,60px);
+  aspect-ratio:1;
+  border-radius:50%;
+  background:#128c48;
+  color:white;
+  box-shadow:0 4px 16px #10251d38,0 0 0 2px #fff;
+}
+.whatsapp-chat:hover{background:#09743b;color:white}
+.whatsapp-chat:focus-visible{outline:3px solid #15315a;outline-offset:4px}
+body:has(.whatsapp-chat) .manufacturing-footer{right:max(5%,calc(90px + env(safe-area-inset-right)))}

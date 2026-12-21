@@ -435,6 +435,7 @@
     'Play entrance reel': 'تشغيل مقطع المدخل',
     'Product categories': 'فئات المنتجات',
     'Viewpoint': 'زاوية العرض',
+    'Chat with Eram Tech on WhatsApp': 'تواصل مع إرم التقنية عبر واتساب',
     'Close photos': 'إغلاق الصور',
     'Previous photo': 'الصورة السابقة',
     'Next photo': 'الصورة التالية',
