@@ -4,6 +4,9 @@
 .attach-control input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
 .attachments small{display:block;margin-top:7px;color:#514a47;font-size:13px}
 .attachments [role=alert]{color:#a01220}
+.contact-form>small[role=alert]:empty{display:none}
+.contact-form>small[role=alert]{display:block;color:#a01220;margin-block:10px}
+.contact-form [aria-invalid=true]{border-color:#a01220}
 .image-list>div{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px}
 .image-list img{width:54px;height:54px;border-radius:6px;object-fit:cover}
 .image-list bdi{flex:1;overflow-wrap:anywhere;min-width:0}

@@ -1,5 +1,41 @@
 (() => {
   const arabic = {
+    "Page not found": "الصفحة غير موجودة",
+    "This link may be outdated. Return home or browse our products.": "قد يكون الرابط قديماً. عُد إلى الصفحة الرئيسية أو تصفح منتجاتنا.",
+    "Thank you for your enquiry": "شكراً لتواصلك معنا",
+    "Your form was submitted. If you need to add a detail, contact us at info@eramtech.co.": "تم إرسال النموذج. لإضافة تفاصيل أخرى، راسلنا على info@eramtech.co.",
+    "Privacy notice": "إشعار الخصوصية",
+    "Website terms": "شروط استخدام الموقع",
+    "Return home": "العودة للرئيسية",
+    "Privacy and cookies": "الخصوصية وملفات تعريف الارتباط",
+    "Project enquiries": "استفسارات المشاريع",
+    "When you submit the contact form, FormSubmit processes your name, email, selected interest, message and any images to send your enquiry to Eram Tech. We use these details to discuss your project. Please leave out sensitive details and photos of other people.": "عند إرسال نموذج التواصل تعالج خدمة FormSubmit اسمك وبريدك الإلكتروني ومجال اهتمامك ورسالتك وأي صور مرفقة لإيصال استفسارك إلى إرم التقنية. نستخدم هذه البيانات لمناقشة مشروعك. يرجى تجنب إرسال معلومات حساسة أو صور أشخاص آخرين.",
+    "Your browser and other services": "متصفحك والخدمات الأخرى",
+    "Your browser remembers your language on this device. The contact page embeds Google Maps, which can receive your IP address and browser information when the map loads. External links, including Instagram, follow their own privacy practices.": "يحفظ متصفحك تفضيل اللغة على هذا الجهاز. تتضمن صفحة التواصل خرائط Google التي قد تتلقى عنوان الإنترنت ومعلومات المتصفح عند تحميل الخريطة. تخضع الروابط الخارجية، ومنها إنستغرام، لممارسات الخصوصية الخاصة بها.",
+    "Questions about your data": "استفسارات حول بياناتك",
+    "To ask how your information is handled or request access, correction or deletion, email info@eramtech.co.": "للاستفسار عن معالجة معلوماتك أو طلب الاطلاع عليها أو تصحيحها أو حذفها، راسلنا على info@eramtech.co.",
+    "Designs and finishes": "التصاميم والتشطيبات",
+    "Photos show examples of our work. The interactive models illustrate options. Colours, glass appearance and dimensions can differ from the installed product. Confirm measurements, finishes and specifications with our team before ordering.": "تعرض الصور أمثلة من أعمالنا وتوضح النماذج التفاعلية الخيارات المتاحة. قد تختلف الألوان ومظهر الزجاج والأبعاد عن المنتج بعد التركيب. يرجى تأكيد المقاسات والتشطيبات والمواصفات مع فريقنا قبل الطلب.",
+    "Quotes and orders": "عروض الأسعار والطلبات",
+    "An enquiry starts a conversation. Prices, delivery dates and installation details are agreed separately for each project. Only upload images you have permission to share.": "يبدأ الاستفسار التواصل مع فريقنا. تُحدّد الأسعار ومواعيد التسليم وتفاصيل التركيب بشكل منفصل لكل مشروع. يرجى رفع الصور التي لديك إذن بمشاركتها فقط.",
+    "Enter your full name.": "أدخل اسمك الكامل.",
+    "Enter your project details.": "أدخل تفاصيل مشروعك.",
+    "Enter a valid email address.": "أدخل عنوان بريد إلكتروني صالحاً.",
+    "You appear to be offline. Reconnect and try again.": "يبدو أنك غير متصل بالإنترنت. أعد الاتصال وحاول مرة أخرى.",
+    "Sending…": "جارٍ الإرسال…",
+    "Riyadh skyline at dusk": "أفق الرياض عند الغروب",
+    "Aluminum-framed window": "نافذة بإطار ألمنيوم",
+    "Roll-up shutter": "باب شتر",
+    "Garage door": "باب كراج",
+    "Wood-finish entrance door": "باب مدخل بتشطيب خشبي",
+    "Grid-framed skylight": "منور زجاجي بإطار شبكي",
+    "Graphite entrance door": "باب مدخل بلون الجرافيت",
+    "Tinted glass stair railing": "درابزين سلم زجاجي مظلل",
+    "Aluminum facade detail": "تفاصيل واجهة ألمنيوم",
+    "Page not found | Eram Tech": "الصفحة غير موجودة | إرم التقنية",
+    "Thank you for your enquiry | Eram Tech": "شكراً لتواصلك معنا | إرم التقنية",
+    "Privacy notice | Eram Tech": "إشعار الخصوصية | إرم التقنية",
+    "Website terms | Eram Tech": "شروط استخدام الموقع | إرم التقنية",
     "Attach images (optional)": "إرفاق صور (اختياري)",
     "JPG or PNG · 10 MB total": "صور JPG أو PNG بمجموع 10 ميغابايت كحد أقصى",
     "Remove image": "إزالة الصورة",
@@ -466,6 +502,10 @@
     }
   });
 
+  const title = document.querySelector('title');
+  const description = document.querySelector('meta[name="description"]');
+  const englishTitle = document.title;
+  const englishDescription = description?.content;
   function apply(language) {
     observer.disconnect();
     const rtl = language === 'ar';
@@ -473,16 +513,64 @@
     root.dir = rtl ? 'rtl' : 'ltr';
     toggle.lang = rtl ? 'en' : 'ar';
     toggle.textContent = rtl ? 'English' : 'العربية';
-    localize(document.querySelector('title'));
+    if (title?.dataset.ar) {
+      document.title = rtl ? title.dataset.ar : englishTitle;
+      description.content = rtl ? description.dataset.ar : englishDescription;
+      const path = location.origin + location.pathname;
+      const canonical = document.querySelector('link[rel="canonical"]') ||
+        document.head.appendChild(document.createElement('link'));
+      canonical.rel = 'canonical';
+      const base = document.querySelector('link[hreflang="en"]')?.href || path;
+      canonical.href = base + (rtl ? '?lang=ar' : '');
+      for (const [property, value] of Object.entries({
+        title: document.title, description: description.content, url: canonical.href
+      })) {
+        const meta = document.querySelector('meta[property="og:' + property + '"]');
+        if (meta) meta.content = value;
+      }
+      const image = document.querySelector('meta[property="og:image"]');
+      if (image) image.content = new URL(image.content, base).href;
+      for (const lang of ['en', 'ar']) {
+        if (document.querySelector('link[hreflang="' + lang + '"]')) continue;
+        const link = document.createElement('link');
+        link.rel = 'alternate';
+        link.hreflang = lang;
+        link.href = base + (lang === 'ar' ? '?lang=ar' : '');
+        document.head.append(link);
+      }
+      const schema = document.querySelector('script[type="application/ld+json"]');
+      const data = JSON.parse(schema.textContent);
+      const page = data['@graph'][0];
+      page.url = canonical.href;
+      page.inLanguage = language;
+      page.name = document.title;
+      page.alternateName = rtl ? englishTitle : title.dataset.ar;
+      page.description = description.content;
+      schema.textContent = JSON.stringify(data);
+    }
+    for (const anchor of document.querySelectorAll('a[href^="/"]')) {
+        const target = new URL(anchor.href);
+        if (target.origin !== location.origin || !target.pathname.endsWith('/')) continue;
+        if (rtl) target.searchParams.set('lang', 'ar');
+        else target.searchParams.delete('lang');
+        anchor.setAttribute('href', target.pathname + target.search + target.hash);
+    }
+    if (!title?.dataset.ar) localize(title);
     localize(document.body);
     if (rtl) observer.observe(document.body, {subtree: true, childList: true, attributeFilter: attributes});
   }
 
   let language = 'en';
   try { language = localStorage.getItem('eram-language') || language; } catch { /* Storage may be disabled. */ }
+  const requested = new URLSearchParams(location.search).get('lang');
+  if (requested === 'ar' || requested === 'en') language = requested;
   apply(language === 'ar' ? 'ar' : 'en');
   toggle.onclick = () => {
     apply(root.lang === 'ar' ? 'en' : 'ar');
+    const url = new URL(location.href);
+    if (root.lang === 'ar') url.searchParams.set('lang', 'ar');
+    else url.searchParams.delete('lang');
+    history.replaceState(history.state, '', url);
     try { localStorage.setItem('eram-language', root.lang); } catch { /* Only this page will change. */ }
   };
 })();

@@ -5,6 +5,59 @@
   const error = box.querySelector('[role=alert]');
   const files = new Set();
   box.hidden = false;
+  const form = input.form;
+  const send = form.querySelector('button[type=submit]');
+  const next = document.createElement('input');
+  next.type = 'hidden';
+  next.name = '_next';
+  form.append(next);
+  const alert = document.createElement('small');
+  alert.setAttribute('role','alert');
+  send.before(alert);
+  const messages = {
+    name: 'Enter your full name.',
+    email: 'Enter a valid email address.',
+    message: 'Enter your project details.'
+  };
+  form.addEventListener('invalid', event => {
+    const field = event.target;
+    field.setAttribute('aria-invalid','true');
+    if (field === form.querySelector(':invalid')) alert.textContent = messages[field.id] || field.validationMessage;
+  }, true);
+  form.addEventListener('input', event => {
+    event.target.removeAttribute('aria-invalid');
+    alert.textContent = '';
+  });
+  function resetButton() {
+    send.disabled = false;
+    send.removeAttribute('aria-busy');
+    send.firstChild.textContent = document.documentElement.lang === 'ar' ? 'إرسال الاستفسار ' : 'Send enquiry ';
+  }
+  window.addEventListener('pageshow', event => { if (event.persisted) resetButton(); });
+  form.addEventListener('submit', event => {
+    if (send.disabled || form.elements._honey.value) return event.preventDefault();
+    for (const id of ['name','message']) {
+      const field = form.elements.namedItem(id);
+      if (!field.value.trim()) {
+        event.preventDefault();
+        field.setAttribute('aria-invalid','true');
+        alert.textContent = messages[id];
+        field.focus();
+        return;
+      }
+    }
+    if (!navigator.onLine) {
+      event.preventDefault();
+      alert.textContent = 'You appear to be offline. Reconnect and try again.';
+      return;
+    }
+    const arabic = document.documentElement.lang === 'ar';
+    next.value = new URL('/thank-you/' + (arabic ? '?lang=ar' : ''), location.origin).href;
+    send.disabled = true;
+    send.setAttribute('aria-busy','true');
+    send.firstChild.textContent = arabic ? 'جارٍ الإرسال…' : 'Sending…';
+    setTimeout(resetButton, 30000);
+  });
 
   function add(file) {
     files.add(file);
