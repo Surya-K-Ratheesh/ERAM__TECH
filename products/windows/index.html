@@ -22,6 +22,11 @@
 <link rel="preload" href="/assets/fonts/dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="/assets/eram-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/architecture.css?v=5">
+<link rel="stylesheet" href="/products/doors/door.css?v=photos2">
+<link rel="stylesheet" href="/hero-3d.css?v=2">
+<link rel="stylesheet" href="/products/sky-light/sky.css?v=2">
+<script src="/products/doors/photos.js?v=2" defer></script>
+<script src="windows.js" type="module"></script>
 <link rel="stylesheet" href="/editorial.css?v=10">
 <script src="/architecture.js?v=4" defer></script>
 <link rel="stylesheet" href="/language.css">
@@ -37,8 +42,102 @@
 <a href="/projects/">Projects</a><a class="nav-contact" href="/contact/">Contact Us <span class="arrow" aria-hidden="true">&#8599;</span></a>
 </nav></div></header>
 <main id="main">
- <div class="wrap category-showcase"><section class="page-intro"><span class="crumb"><a href="/products/">Products</a> / Windows</span><span class="eyebrow">Product system / 01</span><h1>Windows</h1><p class="lead">Aluminum framing and glass solutions shaped around your space.</p></section><span class="product-art"><img src="/assets/studies/windows.svg" width="400" height="300" loading="lazy" alt="Illustrative windows concept, not a technical specification"></span></div>
- <section class="wrap story section"><div><span class="eyebrow">Category overview</span><h2>Considered around<br>your requirements.</h2><div class="intro-copy"><p>Speak with our team about the dimensions, finishes, materials and installation needs for your windows project. Detailed product options will be added to this category as the catalogue expands.</p><a class="button" href="/contact/">Discuss your requirements<span class="arrow" aria-hidden="true">&#8599;</span></a></div></div><div class="placeholder"><span class="status">Future expansion</span><h2>Product details coming soon.</h2><p>This area is reserved for approved product images, descriptions, variants and technical specifications.</p></div></section>
+ <section class="wrap page-intro"><span class="crumb"><a href="/products/">Products</a> / Windows</span><span class="eyebrow">Product system / 01</span><h1>Windows</h1><p class="lead">Aluminum framing and glass solutions shaped around your space.</p></section>
+ <div class="wrap sky-catalogue">
+<article class="sky-study" aria-labelledby="facade">
+    <div class="sky-title"><div class="product-heading"><h2 id="facade">Reflective façades</h2><button class="view-photos" data-count="3" aria-haspopup="dialog">View Photos</button></div></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="windows/facade" aria-label="Reflective façades. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/windows/facade-1.jpg" alt="Reflective façades" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-18" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option selected>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option selected>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+<article class="sky-study" aria-labelledby="terrace">
+    <div class="sky-title"><div class="product-heading"><h2 id="terrace">Terrace windows</h2><button class="view-photos" data-count="2" aria-haspopup="dialog">View Photos</button></div></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="windows/terrace" aria-label="Terrace windows. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/windows/terrace-1.jpg" alt="Terrace windows" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="32" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option selected>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+<article class="sky-study" aria-labelledby="garden">
+    <div class="sky-title"><div class="product-heading"><h2 id="garden">Garden views</h2><button class="view-photos" data-count="2" aria-haspopup="dialog">View Photos</button></div></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="windows/garden" aria-label="Garden views. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/windows/garden-1.jpg" alt="Garden views" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-18" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option selected>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+<article class="sky-study" aria-labelledby="living">
+    <div class="sky-title"><div class="product-heading"><h2 id="living">Living room windows</h2><button class="view-photos" data-count="4" aria-haspopup="dialog">View Photos</button></div></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="windows/living" aria-label="Living room windows. Drag to rotate.">
+        <img class="scene-fallback" src="/assets/windows/living-1.jpg" alt="Living room windows" loading="lazy">
+      </div>
+      <div class="sky-tools">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-18" disabled></label>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+      </div>
+    </div>
+    <div class="sky-options">
+      <label>Glass<select data-control="glazing" disabled><option>Clear</option><option>Smoked</option><option>Frosted</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option selected>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+ </div>
+ <dialog class="door-photos" aria-labelledby="photo-title">
+  <header><h2 id="photo-title"></h2><button aria-label="Close photos" autofocus>×</button></header>
+  <img alt="">
+  <footer>
+    <button aria-label="Previous photo">←</button>
+    <span aria-live="polite"></span>
+    <button aria-label="Next photo">→</button>
+  </footer>
+</dialog>
  <section class="wrap section"><h2 class="editorial-heading">Explore other systems.</h2><nav class="category-links" aria-label="Product categories"><a href="/products/windows/" aria-current="page">Windows</a><a href="/products/doors/">Doors</a><a href="/products/cladding/">Cladding</a><a href="/products/hand-rails/">Hand Rails</a><a href="/products/sky-light/">Sky Light</a><a href="/products/garage-doors/">Garage Doors</a><a href="/products/rollup-shutters/">Rollup Shutters</a></nav></section></main>
 <section class="cta wrap"><div><span class="eyebrow">Your vision. Our expertise.</span><h2>Let's build<br>something exceptional.</h2></div><a class="button" href="/contact/">Start a conversation<span class="arrow" aria-hidden="true">&#8599;</span></a></section>
 <footer class="site-footer"><div class="wrap"><div class="footer-wordmark" aria-hidden="true">ERAM <span>TECH.</span></div><div class="footer-grid"><div><a class="brand" href="/" aria-label="Eram Tech home"><img src="/assets/eram-logo.svg" width="199" height="60" alt="Eram Tech Aluminium Solutions"></a><p>Professional aluminum, glass and stainless steel fabrication for architectural projects across Saudi Arabia.</p></div>
