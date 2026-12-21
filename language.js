@@ -1,5 +1,16 @@
 (() => {
   const arabic = {
+    "Open garage door": "فتح باب الكراج",
+    "Close garage door": "إغلاق باب الكراج",
+    "Wood-look swing gate": "بوابة مفصلية بتشطيب خشبي",
+    "Graphite garage façade": "واجهة كراج باللون الجرافيتي",
+    "Gate opening": "زاوية فتح البوابة",
+    "Panel finish": "تشطيب الألواح",
+    "Glazed rooftop terrace": "شرفة سطح زجاجية",
+    "Wood-look soffit": "تكسية أسفل البروز بلون الخشب",
+    "Vertical façade panels": "ألواح واجهة رأسية",
+    "Flush entrance panels": "ألواح مدخل مستوية",
+    "Dark cladding around a glazed rooftop terrace": "تكسية داكنة حول شرفة زجاجية على السطح",
     "Project questions": "أسئلة حول المشروع",
     "How do clear, smoked and frosted glass differ?": "ما الفرق بين الزجاج الشفاف والمدخّن والمصنفر؟",
     "Clear glass keeps the view open. Smoked glass darkens the view but can still reveal a lit room at night. Frosted glass scatters light and obscures detail.": "يحافظ الزجاج الشفاف على وضوح الإطلالة. يخفف الزجاج المدخّن سطوع المشهد، لكن قد يظهر ما داخل الغرفة المضاءة ليلاً. يشتت الزجاج المصنفر الضوء ويحجب التفاصيل.",
