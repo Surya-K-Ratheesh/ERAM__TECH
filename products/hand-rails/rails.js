@@ -23,6 +23,7 @@ async function start(card) {
   sun.shadow.normalBias = .01;
   scene.add(light,sun);
   const kind = stage.dataset.product.split('/')[1];
+  const tintedStairs = kind === 'smoked', clearStairs = kind === 'clear';
   const curved = kind === 'curved', steel = kind === 'steel';
   const balcony = kind === 'balcony', terrace = kind === 'terrace';
   const flat = balcony || terrace;
@@ -30,8 +31,8 @@ async function start(card) {
   const surface = (color,metalness=0,roughness=.78) => new T.MeshStandardMaterial({color,metalness,roughness});
   const finish = surface(0xc8cacc,curved ? .05:.74,.27);
   const fixing = curved ? surface(0xb6bec5,.76,.22) : finish;
-  const stone = surface(curved?0xdbc8ae:flat?0xe9e1d5:0x494648);
-  const base = surface(flat?0xb4a798:0xede6db);
+  const stone = surface(tintedStairs?0xb49c84:curved?0xdbc8ae:flat?0xe9e1d5:0x494648);
+  const base = surface(tintedStairs?0x97816d:clearStairs?0x383638:flat?0xb4a798:0xede6db);
   const glass = new T.MeshPhysicalMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,roughness:.08,metalness:.28,clearcoat:.7});
   // Studio windows reflected in the polished rails and glass.
   const env = document.createElement('canvas');
@@ -100,7 +101,7 @@ async function start(card) {
     }
     for(const h of [.32,.51,.7,.89,1.1])rail(t=>point(t,h,.08),h===1.1 ? .038:.014);
   }else{
-    const panels=curved?5:flat?4:3;
+    const panels=curved?5:flat||clearStairs?4:3;
     const bottom=terrace ? .015:-.175;
     for(let i=0;i<panels;i++){
       const a=i/panels+.002,b=(i+1)/panels-.002;
@@ -120,12 +121,21 @@ async function start(card) {
         bar(point(t,bottom,-.025),point(t,1.04,-.025),.004,surface(0x58777a));
         if(!terrace){
           const pin=t+(t===a ? .034:-.034);
-          bar(point(pin,-.065,-.062),point(pin,-.065,.02),.033,fixing);
+          if(clearStairs){
+            for(const h of [-.025,-.118])
+              bar(point(pin,h,-.066),point(pin,h,.02),.029,fixing);
+          }else bar(point(pin,-.065,-.062),point(pin,-.065,.02),.033,fixing);
         }
       }
     }
     if(terrace)mesh(new T.BoxGeometry(length,.12,.105),finish).position.copy(point(.5,.045,0));
-    rail(t=>point(t,1.04,-.025),curved ? .045:.015);
+    if(tintedStairs){
+      const cap=mesh(new T.BoxGeometry(Math.hypot(length,rise),.065,.075),finish);
+      cap.position.copy(point(.5,1.04,-.025));
+      cap.rotation.z=Math.atan2(rise,length);
+    }else if(clearStairs){
+      bar(point(0,1.04,-.025),point(1,1.04,-.025),.006,surface(0x58777a));
+    }else rail(t=>point(t,1.04,-.025),curved ? .045:.015);
   }
   const shadow=mesh(new T.PlaneGeometry(14,14),new T.ShadowMaterial({opacity:.13}));
   shadow.castShadow=false;

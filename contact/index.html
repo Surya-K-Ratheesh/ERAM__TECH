@@ -6,9 +6,11 @@
 <link rel="icon" href="/assets/eram-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/architecture.css?v=5">
 <link rel="stylesheet" href="/editorial.css?v=10">
-<script src="/architecture.js?v=4" defer></script>
+<script src="/architecture.js?v=6" defer></script>
 <link rel="stylesheet" href="/language.css">
-<script src="/language.js" defer></script>
+<script src="/language.js?v=3" defer></script>
+<link rel="stylesheet" href="/contact/images.css">
+<script defer src="/contact/images.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -21,7 +23,21 @@
 <main id="main">
 <section class="page-intro wrap"><span class="eyebrow">Contact Eram Tech</span><h1>Let's build<br>something exceptional.</h1><p class="lead">Tell us about your project, your drawings or the details you are working through.</p></section>
 <section class="section wrap"><div class="contact-layout"><div class="contact-details"><div><span class="eyebrow">Speak with our team</span><h2>Your next project<br>starts here.</h2></div><div><a href="mailto:info@eramtech.co">info@eramtech.co</a><a href="tel:+966542318339">+966 542318339</a><a href="https://maps.google.com/?q=26.448895,50.039623" target="_blank" rel="noopener noreferrer">Visit our location &#8599;</a></div><p class="note">Based in the Kingdom of Saudi Arabia.</p></div>
-<form class="contact-form" data-contact-form><p class="form-note">This form prepares an email in your email app. Nothing is sent until you send the email.</p><div class="field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name" required></div><div class="field"><label for="email">Email address</label><input type="email" id="email" name="email" autocomplete="email" required></div><div class="field"><label for="subject">Interested in</label><select id="subject" name="subject"><option>General project enquiry</option><option>Windows</option><option>Doors</option><option>Cladding</option><option>Hand Rails</option><option>Sky Light</option><option>Garage Doors</option><option>Rollup Shutters</option></select></div><div class="field"><label for="message">Your project</label><textarea id="message" name="message" required placeholder="Tell us about the scope, location and requirements."></textarea></div><button class="button" type="submit">Prepare email <span class="arrow" aria-hidden="true">&#8599;</span></button><p class="form-status" data-form-status role="status"></p><noscript><p>Please email your enquiry directly to info@eramtech.co.</p></noscript></form></div>
+<form class="contact-form" action="https://formsubmit.co/info@eramtech.co" method="post" enctype="multipart/form-data">
+<input type="hidden" name="_subject" value="Eram Tech | Website enquiry">
+<input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
+<p class="form-note">Your enquiry will be sent to info@eramtech.co via FormSubmit.</p><div class="field"><label for="name">Full name</label><input id="name" name="name" maxlength="120" autocomplete="name" required></div><div class="field"><label for="email">Email address</label><input type="email" id="email" name="email" autocomplete="email" required></div><div class="field"><label for="subject">Interested in</label><select id="subject" name="interest"><option>General project enquiry</option><option>Windows</option><option>Doors</option><option>Cladding</option><option>Hand Rails</option><option>Sky Light</option><option>Garage Doors</option><option>Rollup Shutters</option></select></div><div class="field"><label for="message">Your project</label><textarea id="message" name="message" maxlength="5000" required placeholder="Tell us about the scope, location and requirements."></textarea></div>
+<div class="attachments" hidden>
+  <label class="attach-control">
+    <input type="file" multiple accept="image/jpeg,image/png" aria-describedby="image-help">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11 12 20a6 6 0 0 1-8-9l9-9a4 4 0 0 1 6 6L10 17a2 2 0 0 1-3-3l8-8"/></svg>
+    <span>Attach images (optional)</span>
+  </label>
+  <small id="image-help">JPG or PNG · 10 MB total</small>
+  <div class="image-list"></div>
+  <small role="alert"></small>
+</div>
+<button class="button" type="submit">Send enquiry <span class="arrow" aria-hidden="true">&#8599;</span></button></form></div>
 <iframe class="map" title="Eram Tech location in Saudi Arabia" src="https://maps.google.com/maps?q=26.448895,50.039623&amp;z=15&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></section></main>
 <section class="cta wrap"><div><span class="eyebrow">Your vision. Our expertise.</span><h2>Let's build<br>something exceptional.</h2></div><a class="button" href="/contact/">Start a conversation<span class="arrow" aria-hidden="true">&#8599;</span></a></section>
 <footer class="site-footer"><div class="wrap"><div class="footer-wordmark" aria-hidden="true">ERAM <span>TECH.</span></div><div class="footer-grid"><div><a class="brand" href="/" aria-label="Eram Tech home"><img src="/assets/eram-logo.svg" width="199" height="60" alt="Eram Tech Aluminium Solutions"></a><p>Professional aluminum, glass and stainless steel fabrication for architectural projects across Saudi Arabia.</p></div>

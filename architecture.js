@@ -28,23 +28,4 @@
     document.querySelectorAll('.section-top, .feature, .material-copy').forEach(node => observer.observe(node));
   }
   document.querySelectorAll('[data-year]').forEach(node => { node.textContent = new Date().getFullYear(); });
-  const form = document.querySelector('[data-contact-form]');
-  if (form) {
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      const values = new FormData(form);
-      const arabic = document.documentElement.lang === 'ar';
-      const topic = form.elements.namedItem('subject').selectedOptions[0].textContent;
-      const subject = (arabic ? 'استفسار عن مشروع: ' : 'Project enquiry: ') + topic;
-      const body = [
-        (arabic ? 'الاسم: ' : 'Name: ') + values.get('name'),
-        (arabic ? 'البريد الإلكتروني: ' : 'Email: ') + values.get('email'),
-        '',
-        values.get('message')
-      ].join('\n');
-      // No backend is configured: prepare an email, never claim a message was sent.
-      window.location.href = 'mailto:info@eramtech.co?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
-      form.querySelector('[data-form-status]').textContent = 'Your email app has been requested. Please send the prepared email there. If it did not open, email info@eramtech.co directly.';
-    });
-  }
 })();

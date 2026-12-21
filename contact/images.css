@@ -1,0 +1,10 @@
+.attachments{margin:0 0 24px;min-width:0}
+.attach-control{display:flex;align-items:center;justify-content:center;gap:10px;position:relative;padding:16px;background:#ffffffa6;border:1px dashed #616f84;border-radius:8px;color:#354860;cursor:pointer;font-size:14px}
+.attach-control:hover,.attach-control:focus-within{background:white;outline:2px solid #616f84}
+.attach-control input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0}
+.attachments small{display:block;margin-top:7px;color:#514a47;font-size:13px}
+.attachments [role=alert]{color:#a01220}
+.image-list>div{display:flex;align-items:center;gap:12px;margin-top:10px;font-size:14px}
+.image-list img{width:54px;height:54px;border-radius:6px;object-fit:cover}
+.image-list bdi{flex:1;overflow-wrap:anywhere;min-width:0}
+.image-list button{background:white;color:#354860;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
