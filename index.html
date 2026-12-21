@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="/hero-3d.css?v=3">
 <script type="module" src="/hero-3d.js?v=assembly2" onerror="document.querySelectorAll('[data-scene]').forEach(scene => scene.dataset.ready = 'false')"></script>
 <script src="/architecture.js?v=5" defer></script>
-<link rel="stylesheet" href="/home.css?v=9">
+<link rel="stylesheet" href="/home.css?v=15">
 <script src="/brand.js?v=3" defer></script>
 <link rel="stylesheet" href="/manufacturing.css?v=2">
 <script type="module" src="/manufacturing.js?v=3"></script>
@@ -46,9 +46,11 @@
 <section class="home-intro" aria-labelledby="home-title">
   <div class="brand-stage">
     <div class="skyline">
-      <img class="brand-cover" src="/assets/riyadh-blue.jpg" fetchpriority="high" alt="Riyadh skyline at dusk">
+      <picture>
+        <source media="(min-aspect-ratio:3/2)" srcset="/assets/villa-panorama.webp">
+        <img class="brand-cover" src="/assets/villa-golden.webp" fetchpriority="high" alt="White villa with arched windows, black aluminum frames and ornate balconies">
+      </picture>
       <h1 id="home-title">ERAM TECH <span>ALUMINUM SOLUTIONS</span></h1>
-      <div class="tower" aria-hidden="true"></div>
     </div>
     <a class="brand-down" href="#entrance" aria-label="Explore the entrance">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg>

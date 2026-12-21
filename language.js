@@ -23,7 +23,7 @@
     "Enter a valid email address.": "أدخل عنوان بريد إلكتروني صالحاً.",
     "You appear to be offline. Reconnect and try again.": "يبدو أنك غير متصل بالإنترنت. أعد الاتصال وحاول مرة أخرى.",
     "Sending…": "جارٍ الإرسال…",
-    "Riyadh skyline at dusk": "أفق الرياض عند الغروب",
+    "White villa with arched windows, black aluminum frames and ornate balconies": "فيلا بيضاء بنوافذ مقوسة وإطارات ألمنيوم سوداء وشرفات مزخرفة",
     "Aluminum-framed window": "نافذة بإطار ألمنيوم",
     "Roll-up shutter": "باب شتر",
     "Garage door": "باب كراج",

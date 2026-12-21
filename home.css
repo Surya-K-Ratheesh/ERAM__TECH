@@ -1,69 +1,61 @@
 .home-intro{
   --nav:91px;
-  background:#111214;
-  color:#faf7f4;
-
+  padding:clamp(8px,1vw,18px);
 }
 .brand-stage{
-  height:calc(100svh - var(--nav));
   position:relative;
   display:grid;
   place-items:center;
-  isolation:isolate;
   overflow:hidden;
+  --available:calc(100svh - var(--nav) - clamp(16px,2vw,36px));
+  height:min(var(--available),98vw);
+  min-height:27vw;
+  margin-inline:auto;
+  border-radius:clamp(20px,3vw,56px);
+  background:#39342f;
   container-type:size;
 }
-.skyline{
-  position:absolute;
-  width:max(100%,177.68cqh);
-  aspect-ratio:1672/941;
-  container-type:inline-size;
-  top:min(0px,calc(30cqh - 16.88cqw));
-  pointer-events:none;
+.skyline,.brand-cover,.skyline::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.brand-cover{object-fit:cover;object-position:center}
+@container (aspect-ratio < 16/9){
+  .skyline{background:linear-gradient(160deg,#7095bf,#a8c6e6 50%)}
+  .brand-cover{
+    top:auto;
+    height:min(100%,65cqw);
+    mask-image:linear-gradient(transparent,#000 14%);
+  }
 }
-.brand-cover,.tower{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.8)}
-/* Align the foreground silhouette to the native photo coordinates. */
-.tower{
-  background:url('/assets/riyadh-blue.jpg') center/cover;
-  clip-path:polygon(84.6% 48%,85% 36%,86.55% 36.4%,87.25% 35.8%,87.5% 34.1%,89.1% 35%,89.6% 48%);
+.skyline::after{
+  content:"";
+  background:linear-gradient(#11161f94,#17171983 30%,#17151521 66%,#18130d73);
 }
-#home-title{
-  position:absolute;
-  left:28.5%;
-  top:37%;
-  transform:translateY(-50%);
-  color:white;
-  white-space:nowrap;
-  font-size:11.05cqw;
-  font-weight:800;
-  letter-spacing:-.055em;
-  line-height:1;
-  text-shadow:0 3px 28px #09193333;
+.brand-stage #home-title{
+  position:absolute;z-index:1;left:50%;top:25%;transform:translate(-50%,-50%);
+  margin:0;text-align:center;white-space:nowrap;color:white;
+  font-weight:700;font-size:min(16cqw,28cqh);line-height:1;letter-spacing:-.075em;
 }
-#home-title span{
-  position:absolute;
-  top:105%;
-  left:.32em;
-  white-space:nowrap;
-  font-size:.155em;
-  font-weight:600;
-  letter-spacing:.26em;
-  line-height:1.25;
-  text-shadow:0 1px 5px #142033b3;
+.brand-stage #home-title span{
+  display:block;margin-top:.85em;font-size:clamp(11px,1.35cqw,26px);
+  font-weight:600;letter-spacing:.32em;line-height:1.3;
 }
+html[dir=rtl] .brand-stage #home-title{letter-spacing:0;line-height:1.15;font-size:min(13cqw,22cqh)}
+html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,.19em);margin-top:.25em}
 @media(prefers-reduced-motion:no-preference){
   #home-title{animation:sky-in 1s ease-out}
-  @keyframes sky-in{from{opacity:0;transform:translateY(-25%)}}
+  @keyframes sky-in{from{opacity:0;transform:translate(-50%,-30%)}}
 }
-@container (aspect-ratio < 3/2){
-  #home-title span{font-size:.18em;letter-spacing:.115em;top:109%}
-  .skyline{left:calc(6cqw - 16cqh)}
-  #home-title{left:28%;top:39%;white-space:normal;width:3em;font-size:min(10cqw,15vw);line-height:.9}
+@media(orientation:portrait){
+  .brand-stage #home-title{top:18%}
+  .brand-stage #home-title span{letter-spacing:.22em}
 }
-@container (aspect-ratio < 1/1){
-  .skyline{left:calc(39cqw - 47.6cqh)}
-  #home-title{left:28%;font-size:17vw}
+@media(min-aspect-ratio:3/2){
+  .brand-cover{height:100%;mask-image:none;object-position:50% 58%}
+  .skyline::after{background:linear-gradient(#0e1b2d91,#18253755 29%,transparent 58%,#19130842)}
+  .brand-stage #home-title{top:18%;font-size:19cqh}
+  .brand-stage #home-title span{font-size:clamp(10px,2cqh,26px);margin-top:.45em}
+  html[dir=rtl] .brand-stage #home-title{font-size:15cqh}
 }
+.brand-stage .brand-down{background:white;color:#242424}
 .brand-down{
   position:absolute;
   bottom:5%;
