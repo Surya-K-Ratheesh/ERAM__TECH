@@ -1,42 +1,30 @@
 .home-intro{
   --nav:91px;
-  padding:clamp(8px,1vw,18px);
 }
 .brand-stage{
   position:relative;
   display:grid;
   place-items:center;
   overflow:hidden;
-  --available:calc(100svh - var(--nav) - clamp(16px,2vw,36px));
-  height:min(var(--available),98vw);
-  min-height:27vw;
-  margin-inline:auto;
-  border-radius:clamp(20px,3vw,56px);
+  height:calc(100vh - var(--nav));
+  height:calc(100dvh - var(--nav));
   background:#39342f;
   container-type:size;
 }
 .skyline,.brand-cover,.skyline::after{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.brand-cover{object-fit:cover;object-position:center}
-@container (aspect-ratio < 16/9){
-  .skyline{background:linear-gradient(160deg,#7095bf,#a8c6e6 50%)}
-  .brand-cover{
-    top:auto;
-    height:min(100%,65cqw);
-    mask-image:linear-gradient(transparent,#000 14%);
-  }
-}
+.brand-cover{object-fit:cover;object-position:50% 54%}
 .skyline::after{
   content:"";
-  background:linear-gradient(#11161f94,#17171983 30%,#17151521 66%,#18130d73);
+  background:linear-gradient(#10203780,transparent 46%,transparent 70%,#160f0c68);
 }
 .brand-stage #home-title{
-  position:absolute;z-index:1;left:50%;top:25%;transform:translate(-50%,-50%);
+  position:absolute;z-index:1;left:50%;top:17%;transform:translate(-50%,-50%);
   margin:0;text-align:center;white-space:nowrap;color:white;
-  font-weight:700;font-size:min(16cqw,28cqh);line-height:1;letter-spacing:-.075em;
+  font-weight:700;font-size:min(15cqw,16cqh);line-height:1;letter-spacing:-.055em;
 }
 .brand-stage #home-title span{
   display:block;margin-top:.85em;font-size:clamp(11px,1.35cqw,26px);
-  font-weight:600;letter-spacing:.32em;line-height:1.3;
+  font-weight:600;letter-spacing:.22em;line-height:1.3;
 }
 html[dir=rtl] .brand-stage #home-title{letter-spacing:0;line-height:1.15;font-size:min(13cqw,22cqh)}
 html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,.19em);margin-top:.25em}
@@ -44,18 +32,13 @@ html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,
   #home-title{animation:sky-in 1s ease-out}
   @keyframes sky-in{from{opacity:0;transform:translate(-50%,-30%)}}
 }
-@media(orientation:portrait){
-  .brand-stage #home-title{top:18%}
-  .brand-stage #home-title span{letter-spacing:.22em}
+@media(min-aspect-ratio:6/5){
+  .brand-stage #home-title{top:10.5%;font-size:12cqh}
+  .brand-stage #home-title span{font-size:clamp(10px,1.9cqh,26px);margin-top:.35em}
+  html[dir=rtl] .brand-stage #home-title{font-size:10cqh}
+  .skyline::after{background:linear-gradient(#0e1b2db0,#18253759 24%,transparent 48%,#19130842)}
 }
-@media(min-aspect-ratio:3/2){
-  .brand-cover{height:100%;mask-image:none;object-position:50% 58%}
-  .skyline::after{background:linear-gradient(#0e1b2d91,#18253755 29%,transparent 58%,#19130842)}
-  .brand-stage #home-title{top:18%;font-size:19cqh}
-  .brand-stage #home-title span{font-size:clamp(10px,2cqh,26px);margin-top:.45em}
-  html[dir=rtl] .brand-stage #home-title{font-size:15cqh}
-}
-.brand-stage .brand-down{background:white;color:#242424}
+.brand-stage .brand-down{background:#17191d40;color:white;backdrop-filter:blur(5px)}
 .brand-down{
   position:absolute;
   bottom:5%;
