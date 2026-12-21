@@ -17,15 +17,33 @@
   right:max(16px,env(safe-area-inset-right));
   bottom:calc(16px + env(safe-area-inset-bottom));
   z-index:40;
-  display:grid;
-  place-items:center;
-  width:clamp(50px,4vw,60px);
-  aspect-ratio:1;
-  border-radius:50%;
-  background:#128c48;
-  color:white;
-  box-shadow:0 4px 16px #10251d38,0 0 0 2px #fff;
+  --size:clamp(52px,4vw,58px);
+  display:flex;
+  align-items:center;
+  direction:ltr;
+  height:var(--size);
+  border-radius:99px;
+  background:linear-gradient(145deg,#fff,#f8f7f3);
+  color:#087c58;
+  box-shadow:0 8px 24px #101e2826,0 2px 5px #101e2814,inset 0 0 0 1px #18362a12;
+  transition:transform .22s ease;
 }
-.whatsapp-chat:hover{background:#09743b;color:white}
+.whatsapp-chat svg{width:var(--size);height:100%;padding:calc(var(--size) * .20)}
+.whatsapp-chat::after{
+  content:"WhatsApp";
+  max-width:0;
+  overflow:hidden;
+  font:600 14px/1.5 Manrope,sans-serif;
+  transition:max-width .28s ease,padding .28s ease;
+}
+html[lang="ar"] .whatsapp-chat::after{content:"واتساب"}
+.whatsapp-chat:hover{color:#086749}
+@media(hover:hover) and (pointer:fine) and (min-width:761px){
+  .whatsapp-chat:hover::after,.whatsapp-chat:focus-visible::after{max-width:110px;padding-right:20px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .whatsapp-chat:active{transform:scale(.96)}
+}
+@media(prefers-reduced-motion:reduce){.whatsapp-chat::after{transition:none}}
 .whatsapp-chat:focus-visible{outline:3px solid #15315a;outline-offset:4px}
 body:has(.whatsapp-chat) .manufacturing-footer{right:max(5%,calc(90px + env(safe-area-inset-right)))}
