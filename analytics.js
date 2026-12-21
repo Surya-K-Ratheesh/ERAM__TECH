@@ -37,6 +37,13 @@
   function gtag(){ window.dataLayer.push(arguments); }
   gtag('js',new Date());
   gtag('config',measurementId,{allow_google_signals:false,allow_ad_personalization_signals:false});
+  // Only report a known source when the browser provides a referral.
+  if (document.referrer) {
+    const host = new URL(document.referrer).hostname;
+    const sources = ['chatgpt.com', 'chat.openai.com', 'perplexity.ai', 'gemini.google.com', 'copilot.microsoft.com', 'claude.ai'];
+    const source = sources.find(domain => host === domain || host.endsWith('.' + domain));
+    if (source) gtag('event', 'ai_referral', {source_host: source});
+  }
   const script = document.createElement('script');
   script.async = true;
   script.src = 'https://www.googletagmanager.com/gtag/js?id='+measurementId;

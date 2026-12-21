@@ -1,8 +1,8 @@
 const fs = require('node:fs');
 const pages = {
   '/': ['Aluminum, Glass & Stainless Steel Fabrication in Saudi Arabia','تصنيع الألمنيوم والزجاج والستانلس ستيل في السعودية','Explore Eram Tech’s aluminum doors, windows, skylights and glass railings, fabricated and installed in Saudi Arabia.','اكتشف أبواب ونوافذ الألمنيوم والمناور والدرابزين الزجاجي التي تصنعها إرم التقنية وتركبها في السعودية.'],
-  '/about/': ['Our Aluminum Workshop in Saudi Arabia','ورشتنا لتصنيع الألمنيوم في السعودية','See the Eram Tech workshop and meet the team behind our architectural aluminum, glass and stainless steel installations.','تعرّف على ورشة إرم التقنية وفريق تصنيع وتركيب الألمنيوم والزجاج والستانلس ستيل.'],
-  '/contact/': ['Contact Our Fabrication Team in Saudi Arabia','تواصل مع فريقنا في السعودية','Find our workshop on the map or send project details and photos to Eram Tech for an aluminum, glass or stainless steel enquiry.','اعثر على ورشتنا على الخريطة أو أرسل تفاصيل مشروعك وصوره للاستفسار عن أعمال الألمنيوم والزجاج والستانلس ستيل.'],
+  '/about/': ['Our Aluminum Workshop in Dammam, Saudi Arabia','ورشتنا لتصنيع الألمنيوم في الدمام، السعودية','See the Eram Tech workshop and meet the team behind our architectural aluminum, glass and stainless steel installations.','تعرّف على ورشة إرم التقنية وفريق تصنيع وتركيب الألمنيوم والزجاج والستانلس ستيل.'],
+  '/contact/': ['Contact Our Fabrication Team in Saudi Arabia','تواصل مع فريقنا في السعودية','Find our Dammam workshop on the map or send project details and photos to Eram Tech for an aluminum, glass or stainless steel enquiry.','اعثر على ورشتنا في الدمام على الخريطة أو أرسل تفاصيل مشروعك وصوره للاستفسار عن أعمال الألمنيوم والزجاج والستانلس ستيل.'],
   '/projects/': ['Aluminum and Glass Projects in Saudi Arabia','مشاريع الألمنيوم والزجاج في السعودية','See photos and videos of Eram Tech installations including entrance doors, skylights and glass balustrades.','شاهد صور وفيديوهات لأعمال إرم التقنية من أبواب المداخل والمناور والدرابزين الزجاجي.'],
   '/products/': ['Architectural Aluminum and Glass Products','منتجات الألمنيوم والزجاج المعمارية','Browse our windows, doors, cladding, handrails, skylights, garage doors and rolling shutters for projects in Saudi Arabia.','تصفح النوافذ والأبواب والكسوات والدرابزين والمناور وأبواب الكراج والشتر لمشاريعك في السعودية.'],
   '/products/doors/': ['Aluminum Pivot and Hinged Doors','أبواب ألمنيوم محورية ومفصلية','Compare pivot and hinged entrance doors in 3D. Try glass and metal finishes and view photos of installed doors in Saudi Arabia.','قارن الأبواب المحورية والمفصلية بنماذج ثلاثية الأبعاد وجرّب أنواع الزجاج والتشطيبات وشاهد صور التركيبات.'],
@@ -24,7 +24,7 @@ if (require.main === module) {
   const origin = url?.origin || '';
   const products = Object.keys(pages).filter(p=>p.startsWith('/products/') && p!='/products/');
   const business = {
-    '@type':'LocalBusiness','@id':origin+'/#business',name:'Eram Tech',
+    '@type':'LocalBusiness','@id':origin+'/#business',name:'Eram Tech',alternateName:['Eram Tech Aluminum Solutions','إرم التقنية'],
     url:origin+'/',logo:origin+'/assets/eram-logo.svg',image:origin+'/assets/workshop-forecourt.jpg',
     telephone:'+966542318339',email:'info@eramtech.co',areaServed:'Saudi Arabia',
     address:{'@type':'PostalAddress',addressLocality:'Dammam',addressRegion:'Eastern Province',addressCountry:'SA'},
@@ -44,7 +44,7 @@ if (require.main === module) {
     const file='.'+path+'index.html';
     const page={'@type':({'/contact/':'ContactPage','/about/':'AboutPage','/products/':'CollectionPage','/projects/':'CollectionPage'})[path]||'WebPage',
       name:en,alternateName:ar,description:desc,inLanguage:'en',url:origin+path,publisher:{'@id':business['@id']}};
-    if(products.includes(path)) page.mainEntity={'@type':'Service',serviceType:en,provider:page.publisher,areaServed:'Saudi Arabia'};
+    if(products.includes(path)) page.mainEntity={'@type':'Service',name:en,alternateName:ar,url:origin+path,serviceType:en,provider:page.publisher,areaServed:'Saudi Arabia'};
     const graph=[page];
     graph.push(business);
     if(path==='/') graph.push({'@type':'WebSite',name:'Eram Tech',url:origin+'/',inLanguage:['en','ar'],publisher:page.publisher});
