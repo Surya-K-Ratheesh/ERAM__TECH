@@ -35,14 +35,10 @@
     // Keep enquiry text out of the link URL observed by analytics.
     window.open(direct.href + '?text=' + encodeURIComponent(draft), '_blank', 'noopener,noreferrer');
   });
-  const next = document.createElement('input');
-  next.type = 'hidden';
-  next.name = '_next';
-  form.append(next);
   const alert = document.createElement('small');
   alert.setAttribute('role','alert');
   actions.before(alert);
-  let delay, timeout;
+  let delay;
   const messages = {
     name: 'Enter your full name.',
     email: 'Enter a valid email address.',
@@ -59,13 +55,14 @@
   });
   function resetButton() {
     clearTimeout(delay);
-    clearTimeout(timeout);
+    for (const item of form.elements) item.disabled = false;
     send.disabled = false;
     send.removeAttribute('aria-busy');
     send.firstChild.textContent = document.documentElement.lang === 'ar' ? 'إرسال الاستفسار ' : 'Send enquiry ';
   }
   window.addEventListener('pageshow', event => { if (event.persisted) resetButton(); });
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
     if (send.disabled || form.elements._honey.value) return event.preventDefault();
     for (const id of ['name','message']) {
       const field = form.elements.namedItem(id);
@@ -83,22 +80,62 @@
       return;
     }
     const arabic = document.documentElement.lang === 'ar';
-    next.value = new URL('/thank-you/' + (arabic ? '?lang=ar' : ''), location.origin).href;
-    send.disabled = true;
+    const data = new FormData(form);
+    alert.textContent = '';
+    for (const item of form.elements) item.disabled = true;
     send.setAttribute('aria-busy','true');
     send.firstChild.textContent = arabic ? 'جارٍ الإرسال…' : 'Sending…';
     delay = setTimeout(() => {
-      alert.textContent = isArabic()
-        ? 'لم يتأكد الإرسال بعد. يمكنك استخدام واتساب إذا كان طلبك عاجلاً.'
-        : 'Still waiting for confirmation. For urgent enquiries, use WhatsApp below.';
+      alert.textContent = arabic ? 'يرجى الانتظار أو استخدام واتساب.' : 'Still waiting for confirmation. WhatsApp is available below.';
     }, 5000);
-    timeout = setTimeout(() => {
+    document.dispatchEvent(new Event('enquiry-start'));
+    try {
+      const resize = [...files].reduce((sum,f)=>sum+f.size,0) > 4000000;
+      let total = 0;
+      for (const file of files) {
+        const photo = resize && file.size > 3950000/files.size
+          ? await smallerPhoto(file,3950000/files.size) : file;
+        total += photo.size;
+        if (total > 4000000) throw Error('photo');
+        data.append('attachment',photo,photo === file ? file.name : 'photo.jpg');
+      }
+      const response = await fetch(form.action, {
+        method:'POST', body:data, headers:{Accept:'application/json'}, signal:AbortSignal.timeout(18000)
+      });
+      if (response.status === 413 || response.status === 415) throw Error('photo');
+      if (response.status === 429) throw Error('busy');
+      if (!response.ok || !(await response.json()).accepted) throw Error('unconfirmed');
+      clearTimeout(delay);
+      document.dispatchEvent(new Event('enquiry-accepted'));
+      location.assign('/thank-you/' + (arabic ? '?lang=ar' : ''));
+    } catch (err) {
       resetButton();
-      alert.textContent = isArabic()
-        ? 'تعذر تأكيد الإرسال. قد تصل الرسالة لاحقاً. يرجى تجنب الإرسال مرتين.'
-        : 'Submission unconfirmed. Your email may still arrive. Avoid sending it twice.';
-    }, 30000);
+      if (err.message === 'photo') alert.textContent = arabic ? 'جرّب صوراً أصغر بصيغة JPG أو PNG.' : 'Try smaller JPG or PNG photos.';
+      else if (err.message === 'busy') alert.textContent = arabic ? 'يرجى المحاولة بعد دقيقة.' : 'Please wait a minute before retrying.';
+      else alert.textContent = arabic ? 'تعذر تأكيد الإرسال. احتفظنا بالتفاصيل هنا. يمكنك استخدام واتساب.' : 'We could not confirm submission. Your details are still here. Try WhatsApp or email info@eramtech.co.';
+    }
   });
+
+  async function smallerPhoto(file,budget) {
+    let bitmap;
+    try {
+      bitmap = await createImageBitmap(file);
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      let scale = Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+      for (let i=0;i<6;i++,scale*=0.75) {
+        canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+        canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        const blob = await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.87));
+        if (blob && blob.size <= budget) return blob;
+      }
+    } catch { /* Show the same guidance for unreadable images. */ }
+    finally { bitmap?.close(); }
+    throw Error('photo');
+  }
 
   function add(file) {
     files.add(file);
@@ -127,19 +164,12 @@
     const selected = Array.from(input.files);
     input.value = '';
     error.textContent = '';
-    if (selected.some(file => !['image/png','image/jpeg'].includes(file.type) || !file.size)) {
+    if (files.size + selected.length > 10) {
+      error.textContent = isArabic() ? "حتى 10 صور." : "Select up to 10 photos.";
+    } else if (selected.some(file => !['image/png','image/jpeg'].includes(file.type) || !file.size)) {
       error.textContent = 'Choose JPG or PNG images only.';
     } else if ([...files, ...selected].reduce((sum, file) => sum + file.size, 0) > 10000000) {
       error.textContent = 'Images must total 10 MB or less.';
     } else selected.forEach(add);
   };
-
-  // Submit each retained photo as a separate multipart field.
-  input.form.addEventListener('formdata', event => {
-    let i = 0;
-    for (const file of files) {
-      event.formData.append(i ? 'attachment' + i : 'attachment', file);
-      i++;
-    }
-  });
 })();

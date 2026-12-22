@@ -70,10 +70,9 @@
       gtag('event','model_interaction',{action:event.target.dataset.control || 'rotate'});
   });
   const pending = 'eram-enquiry-start';
-  document.addEventListener('submit', event => {
-    if (event.defaultPrevented || !event.target.matches('.contact-form')) return;
+  document.addEventListener('enquiry-start', () => gtag('event','enquiry_attempt'));
+  document.addEventListener('enquiry-accepted', () => {
     try { sessionStorage.setItem(pending,String(Date.now())); } catch {}
-    gtag('event','enquiry_attempt');
   });
   if (location.pathname === '/thank-you/') {
     try {

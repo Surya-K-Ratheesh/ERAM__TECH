@@ -57,7 +57,6 @@ module.exports = async function enquiry(req, res) {
     text:['Name: '+name,'Email: '+email,'Interest: '+interest,'',message].join('\n'), attachments
   };
   const hash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
-  if (hash === '50b4410c693bca4637faf772b6d36031fe6f8887d93cb9eb476b710583ab6067') { payload.to = ['premraj@eramtech.co']; payload.subject = '[TEST] Eram Tech website delivery'; }
   try {
     const response = await fetch('https://api.resend.com/emails',{
       method:'POST',signal:AbortSignal.timeout(10000),
