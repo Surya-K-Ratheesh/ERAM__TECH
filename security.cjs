@@ -1,0 +1,49 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const {execFileSync} = require('node:child_process');
+const git = (...args) => execFileSync('git', args, {maxBuffer: 64 * 1024 * 1024});
+const sensitive = /(^|\/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.aws|\.ssh|id_(?:rsa|ed25519)|credentials[^/]*\.json|[^/]*service-account[^/]*\.json|[^/]+\.(?:env|key|pem|pfx|p12|kdbx|jks))(?:\/|$)/i;
+const secrets = [
+  /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
+  /(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_\w{30,}|github_pat_\w{24,}|sk-[\w-]{20,}|(?:sk|rk)_(?:live|test)_\w+|xox[baprs]-[\w-]+/,
+  /eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]+|[\w+]+:\/\/[^/\s:@]+:[^/\s@]+@/,
+  /(?:api[_-]?key|password|passwd|secret|token|access[_-]?key|private[_-]?key|database_url)["']?\s*[:=]\s*["']?[\w+/=-]{8,}|bearer\s+[\w.-]{16,}/i
+];
+function check(file, data) {
+  if (sensitive.test(file)) throw Error('Blocked sensitive path: ' + file);
+  if (!data.subarray(0,8192).includes(0)) {
+    const text = data.toString();
+    if (secrets.some(pattern => pattern.test(text))) throw Error('Possible credential in ' + file);
+  }
+}
+function publish(dir = '.') {
+  for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
+    const file = path.posix.join(dir, entry.name);
+    if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
+    if (entry.isDirectory()) {
+      if (/^(about|assets|contact|privacy|products|projects|terms|thank-you)(\/|$)/.test(file)) publish(file);
+      continue;
+    }
+    if (!entry.isFile() || sensitive.test(file)) continue;
+    if (!/\.(html|js|css|jpeg|jpg|webp|png|avif|svg|ico|ttf|woff2?|webmanifest|webm|mp4|glb|hdr)$/.test(file)
+        && !['robots.txt','sitemap.xml','assets/vendor/three/LICENSE',
+          'assets/fonts/dm-sans-license.txt','assets/fonts/italiana-license.txt'].includes(file)) continue;
+    const data = fs.readFileSync(file);
+    check(file, data);
+    const dest = path.join('dist',file);
+    fs.mkdirSync(path.dirname(dest), {recursive:true});
+    fs.writeFileSync(dest, data);
+  }
+}
+switch (process.argv[2]) {
+  case 'staged':
+    for (const file of git('diff','--cached','--name-only','--diff-filter=ACMRT','-z').toString().split('\0').filter(Boolean)) {
+      check(file, git('show', ':' + file));
+    }
+    break;
+  case 'build':
+    fs.mkdirSync('dist');
+    publish();
+    break;
+  default: throw Error('Expected staged or build');
+}
