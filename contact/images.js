@@ -112,7 +112,7 @@
       resetButton();
       if (err.message === 'photo') alert.textContent = arabic ? 'جرّب صوراً أصغر بصيغة JPG أو PNG.' : 'Try smaller JPG or PNG photos.';
       else if (err.message === 'busy') alert.textContent = arabic ? 'يرجى المحاولة بعد دقيقة.' : 'Please wait a minute before retrying.';
-      else alert.textContent = arabic ? 'تعذر تأكيد الإرسال. احتفظنا بالتفاصيل هنا. يمكنك استخدام واتساب.' : 'We could not confirm submission. Your details are still here. Try WhatsApp or email info@eramtech.co.';
+      else alert.textContent = arabic ? 'تعذر تأكيد الإرسال. احتفظنا بالتفاصيل هنا. يمكنك استخدام واتساب.' : 'We could not confirm submission. Your details are still here. Try WhatsApp.';
     }
   });
 

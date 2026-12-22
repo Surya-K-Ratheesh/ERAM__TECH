@@ -373,7 +373,7 @@
     "starts here.": "يبدأ هنا",
     "Visit our location": "زر موقعنا",
     "Based in the Kingdom of Saudi Arabia.": "مقرّنا في المملكة العربية السعودية.",
-    "Your enquiry will be sent to info@eramtech.co via Resend.": "سيُرسل استفسارك إلى info@eramtech.co عبر خدمة Resend.",
+    "Resend delivers your enquiry to the Eram Tech team.": "ترسل خدمة Resend استفسارك إلى فريق إرم التقنية.",
     "Full name": "الاسم الكامل",
     "Email address": "البريد الإلكتروني",
     "Interested in": "مهتم بـ",
