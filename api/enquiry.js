@@ -57,12 +57,6 @@ module.exports = async function enquiry(req, res) {
     text:['Name: '+name,'Email: '+email,'Interest: '+interest,'',message].join('\n'), attachments
   };
   const hash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
-  if (req.headers['x-delivery-check']) {
-    if (Date.now() > 1797928944528 || hash !== 'c1a7d45f8ca62c11b526aa20bcf83dad16b3a354f8fc37ad51c749248dd9df9d') return fail(403);
-    payload.to = [email];
-    payload.reply_to = 'info@eramtech.co';
-    payload.subject = '[TEST] Eram Tech Gmail delivery';
-  }
   try {
     const response = await fetch('https://api.resend.com/emails',{
       method:'POST',signal:AbortSignal.timeout(10000),
