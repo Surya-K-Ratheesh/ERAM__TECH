@@ -56,6 +56,8 @@
     "Privacy and cookies": "الخصوصية وملفات تعريف الارتباط",
     "Project enquiries": "استفسارات المشاريع",
     "When you submit the contact form, FormSubmit processes your name, email, selected interest, message and any images to send your enquiry to Eram Tech. We use these details to discuss your project. Please leave out sensitive details and photos of other people.": "عند إرسال نموذج التواصل تعالج خدمة FormSubmit اسمك وبريدك الإلكتروني ومجال اهتمامك ورسالتك وأي صور مرفقة لإيصال استفسارك إلى إرم التقنية. نستخدم هذه البيانات لمناقشة مشروعك. يرجى تجنب إرسال معلومات حساسة أو صور أشخاص آخرين.",
+    "Optional analytics": "التحليلات الاختيارية",
+    "If you allow Google Analytics, Google uses cookies to measure page visits, referral sources, product interactions and enquiry activity. You can decline or withdraw permission here at any time. Your choice is stored in this browser.": "إذا وافقت على استخدام Google Analytics، تستخدم Google ملفات تعريف الارتباط لقياس زيارات الصفحات ومصادر الزيارات والتفاعل مع المنتجات ونشاط الاستفسارات. يمكنك الرفض أو سحب موافقتك هنا في أي وقت. يُحفظ اختيارك في هذا المتصفح.",
     "Your browser and other services": "متصفحك والخدمات الأخرى",
     "Your browser remembers your language on this device. The contact page embeds Google Maps, which can receive your IP address and browser information when the map loads. External links, including Instagram, follow their own privacy practices.": "يحفظ متصفحك تفضيل اللغة على هذا الجهاز. تتضمن صفحة التواصل خرائط Google التي قد تتلقى عنوان الإنترنت ومعلومات المتصفح عند تحميل الخريطة. تخضع الروابط الخارجية، ومنها إنستغرام، لممارسات الخصوصية الخاصة بها.",
     "Questions about your data": "استفسارات حول بياناتك",
