@@ -53,7 +53,7 @@ module.exports = async function enquiry(req, res) {
   }
   const payload = {
     from:'Eram Tech Website <enquiries@eramtechksa.com>',
-    to:['info@eramtech.co'], reply_to:email, subject:'Eram Tech | Website enquiry',
+    to:[process.env.ENQUIRY_TO || 'info@eramtech.co'], reply_to:email, subject:'Eram Tech | Website enquiry',
     text:['Name: '+name,'Email: '+email,'Interest: '+interest,'',message].join('\n'), attachments
   };
   const hash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
