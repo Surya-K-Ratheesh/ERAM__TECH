@@ -7,13 +7,42 @@
   box.hidden = false;
   const form = input.form;
   const send = form.querySelector('button[type=submit]');
+  const isArabic = () => document.documentElement.lang === 'ar';
+  const direct = document.createElement('a');
+  direct.className = 'text-link';
+  direct.href = 'https://wa.me/966542318339';
+  direct.target = '_blank';
+  direct.rel = 'noopener noreferrer';
+  const hint = document.createElement('small');
+  const actions = document.createElement('div');
+  actions.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px';
+  send.before(actions);
+  actions.append(send, direct);
+  actions.after(hint);
+  function translate() {
+    direct.textContent = isArabic() ? 'فتح مسودة واتساب ↗' : 'Open WhatsApp draft ↗';
+    hint.textContent = isArabic()
+      ? 'يفتح واتساب بنوع المشروع ورسالته فقط. أرفق الصور هناك قبل الإرسال.'
+      : 'WhatsApp opens with your project type and message only. Attach photos there before sending.';
+  }
+  translate();
+  new MutationObserver(translate).observe(document.documentElement, {attributes:true, attributeFilter:['lang']});
+  direct.addEventListener('click', event => {
+    event.preventDefault();
+    const topic = form.elements.interest.selectedOptions[0].textContent;
+    const message = form.elements.message.value.trim();
+    const draft = [topic, message].filter(Boolean).join('\n\n');
+    // Keep enquiry text out of the link URL observed by analytics.
+    window.open(direct.href + '?text=' + encodeURIComponent(draft), '_blank', 'noopener,noreferrer');
+  });
   const next = document.createElement('input');
   next.type = 'hidden';
   next.name = '_next';
   form.append(next);
   const alert = document.createElement('small');
   alert.setAttribute('role','alert');
-  send.before(alert);
+  actions.before(alert);
+  let delay, timeout;
   const messages = {
     name: 'Enter your full name.',
     email: 'Enter a valid email address.',
@@ -29,6 +58,8 @@
     alert.textContent = '';
   });
   function resetButton() {
+    clearTimeout(delay);
+    clearTimeout(timeout);
     send.disabled = false;
     send.removeAttribute('aria-busy');
     send.firstChild.textContent = document.documentElement.lang === 'ar' ? 'إرسال الاستفسار ' : 'Send enquiry ';
@@ -56,7 +87,17 @@
     send.disabled = true;
     send.setAttribute('aria-busy','true');
     send.firstChild.textContent = arabic ? 'جارٍ الإرسال…' : 'Sending…';
-    setTimeout(resetButton, 30000);
+    delay = setTimeout(() => {
+      alert.textContent = isArabic()
+        ? 'لم يتأكد الإرسال بعد. يمكنك استخدام واتساب إذا كان طلبك عاجلاً.'
+        : 'Still waiting for confirmation. For urgent enquiries, use WhatsApp below.';
+    }, 5000);
+    timeout = setTimeout(() => {
+      resetButton();
+      alert.textContent = isArabic()
+        ? 'تعذر تأكيد الإرسال. قد تصل الرسالة لاحقاً. يرجى تجنب الإرسال مرتين.'
+        : 'Submission unconfirmed. Your email may still arrive. Avoid sending it twice.';
+    }, 30000);
   });
 
   function add(file) {
