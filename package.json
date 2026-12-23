@@ -2,12 +2,13 @@
   "name": "eram-tech",
   "private": true,
   "scripts": {
-    "test": "node --test tests/enquiry.test.cjs"
+    "test": "node --test tests/enquiry.test.cjs tests/arabic.test.cjs"
   },
   "dependencies": {
     "sharp": "0.35.6"
   },
   "devDependencies": {
+    "jsdom": "31.3.0",
     "three": "0.180.0"
   }
 }

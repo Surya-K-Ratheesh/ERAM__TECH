@@ -44,6 +44,7 @@ switch (process.argv[2]) {
   case 'build':
     fs.mkdirSync('dist');
     publish();
+    require('./render-arabic.cjs')('dist');
     break;
   default: throw Error('Expected staged or build');
 }

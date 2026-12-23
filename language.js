@@ -502,6 +502,14 @@
   document.querySelector('.header-inner').append(toggle);
   const attributes = ['aria-label', 'placeholder', 'alt', 'title'];
   const originals = new WeakMap();
+  // Pre-rendered pages carry the English values for a switch without reloading.
+  for (const element of document.querySelectorAll('[data-en-originals]')) {
+    for (const [key, value] of Object.entries(JSON.parse(element.dataset.enOriginals))) {
+      const node = attributes.includes(key) ? element.getAttributeNode(key) : element.childNodes[key];
+      if (node) originals.set(node, value);
+    }
+    element.removeAttribute('data-en-originals');
+  }
   const lookup = key => Object.hasOwn(arabic, key) ? arabic[key] : key;
 
   function translate(value) {
@@ -557,8 +565,8 @@
 
   const title = document.querySelector('title');
   const description = document.querySelector('meta[name="description"]');
-  const englishTitle = document.title;
-  const englishDescription = description?.content;
+  const englishTitle = title?.dataset.en || document.title;
+  const englishDescription = description?.dataset.en || description?.content;
   function apply(language) {
     observer.disconnect();
     const rtl = language === 'ar';

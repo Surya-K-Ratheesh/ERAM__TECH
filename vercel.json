@@ -1,5 +1,19 @@
 {
   "trailingSlash": true,
+  "rewrites": [
+    {"source":"/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/ar.html"},
+    {"source":"/about/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/about/ar.html"},
+    {"source":"/contact/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/contact/ar.html"},
+    {"source":"/projects/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/projects/ar.html"},
+    {"source":"/products/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/ar.html"},
+    {"source":"/products/windows/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/windows/ar.html"},
+    {"source":"/products/doors/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/doors/ar.html"},
+    {"source":"/products/cladding/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/cladding/ar.html"},
+    {"source":"/products/hand-rails/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/hand-rails/ar.html"},
+    {"source":"/products/sky-light/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/sky-light/ar.html"},
+    {"source":"/products/garage-doors/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/garage-doors/ar.html"},
+    {"source":"/products/rollup-shutters/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/products/rollup-shutters/ar.html"}
+  ],
   "headers": [
     {
       "source": "/(.*)",
