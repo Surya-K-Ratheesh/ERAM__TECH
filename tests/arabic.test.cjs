@@ -3,13 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const {JSDOM} = require('jsdom');
-const routes = require('../vercel.json').rewrites;
+const rewrites = require('../vercel.json').rewrites;
+const routes = rewrites.filter(r=>r.has);
 
 test('Arabic HTML and in-place language switching match the original pages',()=>{
   const dir = fs.mkdtempSync(path.join(require('node:os').tmpdir(),'eram-languages-'));
   const script = fs.readFileSync('language.js','utf8');
   for(const file of ['language.js','sitemap.xml',...routes.map(r=>r.source.slice(1)+'index.html')]){
-    const dest = path.join(dir,file);
+    const dest = path.join(dir,file.replace(/index\.html$/,'en.html'));
     fs.mkdirSync(path.dirname(dest),{recursive:true});
     fs.copyFileSync(file,dest);
   }
@@ -18,7 +19,9 @@ test('Arabic HTML and in-place language switching match the original pages',()=>
     const base = 'https://www.eramtechksa.com'+route.source;
     const open = (file,url)=>new JSDOM(fs.readFileSync(path.join(dir,file),'utf8'),{url,runScripts:'outside-only'}).window;
     const ar = open(route.destination,base+'?lang=ar');
-    const original = open(route.source+'index.html',base+'?lang=ar');
+    const fallback = rewrites.find(r=>r.source===route.source && !r.has);
+    assert.ok(rewrites.indexOf(route)<rewrites.indexOf(fallback));
+    const original = open(fallback.destination,base+'?lang=ar');
     assert.equal(ar.document.querySelector('link[rel=canonical]').href,base+'?lang=ar');
     for(const w of [ar,original]) w.eval(script);
     for(const lang of ['ar','en','ar']){

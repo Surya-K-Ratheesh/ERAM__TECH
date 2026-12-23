@@ -7,14 +7,14 @@ const {JSDOM} = require('jsdom');
 module.exports = function renderArabic(dir) {
   const script = fs.readFileSync(path.join(dir,'language.js'),'utf8');
   const sitemap = fs.readFileSync(path.join(dir,'sitemap.xml'),'utf8');
-  const routes = require('./vercel.json').rewrites;
+  const routes = require('./vercel.json').rewrites.filter(r=>r.has);
   const pages = [...sitemap.matchAll(/<loc>([^<]+\?lang=ar)<\/loc>/g)];
   assert.ok(pages.length && pages.length === routes.length);
   for (const [,url] of pages) {
     const pathname = new URL(url).pathname;
     const route = routes.find(r=>r.source===pathname);
     assert.ok(route, 'Missing Arabic route for '+pathname);
-    const html = fs.readFileSync(path.join(dir,pathname,'index.html'),'utf8');
+    const html = fs.readFileSync(path.join(dir,pathname,'en.html'),'utf8');
     const dom = new JSDOM(html,{url,runScripts:'outside-only'});
     const doc = dom.window.document;
     const title = doc.querySelector('title');

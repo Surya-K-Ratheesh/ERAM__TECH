@@ -30,7 +30,10 @@ function publish(dir = '.') {
           'assets/fonts/dm-sans-license.txt','assets/fonts/italiana-license.txt'].includes(file)) continue;
     const data = fs.readFileSync(file);
     check(file, data);
-    const dest = path.join('dist',file);
+    // Vercel serves an index file before testing query-based rewrites.
+    const route = file.endsWith('index.html') && require('./vercel.json').rewrites
+      .find(r=>!r.has && r.source.slice(1)+'index.html'===file);
+    const dest = path.join('dist',route ? route.destination.slice(1) : file);
     fs.mkdirSync(path.dirname(dest), {recursive:true});
     fs.writeFileSync(dest, data);
   }
