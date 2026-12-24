@@ -1,17 +1,18 @@
+import {loadThree, activatePreview} from '/scene-runtime.js';
 async function start(card) {
   const stage = card.querySelector('.scene-viewport');
   const status = card.querySelector('.sky-options p');
   const controls = card.querySelectorAll('.sky-view button, .sky-view input, .sky-options select');
   const get = name => card.querySelector(`[data-control="${name}"]`);
   const fallback = () => showFallback(card);
-  const T = await import('/assets/vendor/three/three.module.js');
+  const T = await loadThree();
   const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   const canvas = renderer.domElement;
   stage.append(canvas);
-  canvas.addEventListener('webglcontextlost', fallback);
+
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(35,1,.03,100);
   const light = new T.HemisphereLight(0xeaf5ff,0xe8d5ba,1.55);
@@ -213,6 +214,7 @@ async function start(card) {
     renderer.render(scene,camera);
   }
   function resize() {
+    if (!stage.clientWidth || !stage.clientHeight) return;
     renderer.setSize(stage.clientWidth,stage.clientHeight,false);
     draw();
   }
@@ -282,9 +284,7 @@ async function start(card) {
   };
   resize();
   new ResizeObserver(resize).observe(stage);
-  stage.dataset.ready = 'true';
-  controls.forEach(control => control.disabled = false);
-  status.textContent = 'Drag to rotate. Glass and frame finishes are illustrative.';
+  activatePreview(canvas, controls, fallback, resize, stage, status, 'Drag to rotate. Glass and frame finishes are illustrative.');
 }
 
 function showFallback(card) {

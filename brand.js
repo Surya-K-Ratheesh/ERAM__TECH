@@ -6,16 +6,36 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   new ResizeObserver(() => intro.style.setProperty('--nav',header.offsetHeight+'px')).observe(header);
 
-  function advance(){
+  const scene = document.querySelector('#manufacturing');
+  // Give an early gesture a bounded wait for the real target on slow connections.
+  function pending(){
+    return !reduced.matches && scene && !scene.dataset.initialized;
+  }
+  function waitForScene(){
+    return new Promise(resolve => {
+      const done = () => {
+        clearTimeout(timer);
+        scene.removeEventListener('scene-initialized',done);
+        resolve();
+      };
+      const timer = setTimeout(done,2000);
+      scene.addEventListener('scene-initialized',done);
+    });
+  }
+  async function advance(){
+    if(pending()){
+      const y = scrollY;
+      await waitForScene();
+      if(Math.abs(scrollY-y)>40)return;
+    }
     document.querySelector(down.hash).scrollIntoView({
       behavior: reduced.matches ? 'instant' : 'smooth'
     });
   }
   let glide;
-  down.addEventListener('click', event => {
+  down.addEventListener('click', async event => {
     if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || reduced.matches)return;
-    const target = document.querySelector(down.hash);
-    if(!target)return;
+
     event.preventDefault();
     glide?.abort();
     const controller = glide = new AbortController();
@@ -24,6 +44,9 @@
     for(const type of ['wheel','touchstart','pointerdown','keydown']){
       window.addEventListener(type, stop, {signal, passive:true});
     }
+    if(pending())await waitForScene();
+    const target = document.querySelector(down.hash);
+    if(signal.aborted || !target)return stop();
     const start = scrollY;
     if(location.hash !== down.hash)history.pushState(null,'',down.hash);
     window.addEventListener('popstate',stop,{signal});

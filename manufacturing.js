@@ -1,4 +1,5 @@
-import * as T from './assets/vendor/three/three.module.js';
+import {loadThree, recoverCanvas} from '/scene-runtime.js';
+let T, smooth, mix;
 
 const section = document.querySelector('#manufacturing');
 const view = section.firstElementChild;
@@ -13,10 +14,8 @@ const stages = [
   [.83, 'Fitting', 'Glass & hardware', 'The recessed pull, lock and glass sidelight settle into place.'],
   [.99, 'Completed door', 'The entrance', 'A recessed pull and a narrow glass sidelight complete the graphite door.']
 ];
-const smooth = T.MathUtils.smoothstep;
-const mix = T.MathUtils.lerp;
 
-function studio(renderer, scene) {
+function reflections(renderer, scene) {
   // High dynamic range strips give brushed edges distinct moving reflections.
   const room = new T.Scene();
   room.background = new T.Color(0x414852);
@@ -34,6 +33,9 @@ function studio(renderer, scene) {
   scene.environment = pmrem.fromScene(room).texture;
   pmrem.dispose();
   room.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});
+}
+function studio(renderer,scene) {
+  reflections(renderer,scene);
   const key = new T.DirectionalLight(0xffead0,2.6);
   key.position.set(2,6,4);
   key.castShadow=true;
@@ -339,21 +341,42 @@ function start(){
   }
   previous.onclick=()=>go(active-1);
   next.onclick=()=>go(active+1);
-  section.hidden=false;
-  resize();
+  function show(){
+    if(reduced.matches || renderer.getContext().isContextLost())return;
+    section.hidden=false;
+    link.href='#manufacturing';
+    link.setAttribute('aria-label','See how the door is made');
+    resize();
+  }
+  show();
   if(location.hash==='#manufacturing')section.scrollIntoView({behavior:'instant'});
   addEventListener('scroll',schedule,{passive:true});
   new ResizeObserver(resize).observe(view);
-  link.href='#manufacturing';
-  link.setAttribute('aria-label','See how the door is made');
-  renderer.domElement.addEventListener('webglcontextlost',fallback);
+  recoverCanvas(renderer.domElement, [], fallback, () => {
+    reflections(renderer,scene);
+    show();
+  });
+  reduced.addEventListener('change',()=>reduced.matches ? fallback() : show());
+  addEventListener('pageshow',resize);
 }
 function fallback(){
   section.hidden=true;
   link.href='#entrance';
   link.setAttribute('aria-label','Explore the entrance');
 }
-if(!reduced.matches){
-  try{start()}catch(error){fallback();console.warn(error)}
+async function initialize(){
+  try {
+    T = await loadThree();
+    smooth = T.MathUtils.smoothstep;
+    mix = T.MathUtils.lerp;
+    start();
+  } catch(error) {
+    fallback();
+    console.warn(error);
+  } finally {
+    section.dataset.initialized = 'true';
+    section.dispatchEvent(new Event('scene-initialized'));
+  }
 }
-reduced.addEventListener('change',()=>{if(reduced.matches)fallback()});
+if (!reduced.matches) initialize();
+else reduced.addEventListener('change',initialize,{once:true});

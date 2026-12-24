@@ -28,6 +28,14 @@
   ],
   "headers": [
     {
+      "source": "/assets/vendor/three/(.*)",
+      "headers": [{"key":"Cache-Control","value":"public, max-age=86400, must-revalidate"}]
+    },
+    {
+      "source": "/(.*)\\.(jpg|jpeg|webp|png|avif|svg|woff2|ttf|mp4|webm)",
+      "headers": [{"key":"Cache-Control","value":"public, max-age=86400, stale-while-revalidate=604800"}]
+    },
+    {
       "source": "/(.*)",
       "headers": [
         {

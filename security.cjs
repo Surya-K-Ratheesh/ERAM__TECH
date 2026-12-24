@@ -47,6 +47,12 @@ switch (process.argv[2]) {
   case 'build':
     fs.mkdirSync('dist');
     publish();
+    // A fresh module graph for one retry, copied only from the checked vendor files.
+    const vendor = 'dist/assets/vendor/three';
+    fs.mkdirSync(vendor+'/retry');
+    for (const name of ['three.module.js','three.core.js']) {
+      fs.copyFileSync(vendor+'/'+name,vendor+'/retry/'+name);
+    }
     require('./render-arabic.cjs')('dist');
     break;
   default: throw Error('Expected staged or build');

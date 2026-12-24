@@ -1,5 +1,24 @@
-// Hinged cards share a WebGL context to avoid exhausting browser limits.
-let hingedRenderer;
+import {loadThree, recoverCanvas} from '/scene-runtime.js';
+// The catalogue needs just one GPU context and one reflection map.
+let sharedRenderer, reflections;
+const catalogue = document.querySelectorAll('.atelier-display').length > 1;
+function environmentFor(THREE, renderer) {
+  if (reflections) return reflections;
+  const studio = new THREE.Scene();
+  studio.background = new THREE.Color(0xe6ede8);
+  const softbox = new THREE.Mesh(new THREE.BoxGeometry(6, 10, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  softbox.position.set(-5, 4, 3);
+  studio.add(softbox);
+  const darkbox = new THREE.Mesh(new THREE.BoxGeometry(5, 8, 1), new THREE.MeshBasicMaterial({ color: 0x56685e }));
+  darkbox.position.set(5, 1, -3);
+  studio.add(darkbox);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(studio, 0.1);
+  pmrem.dispose();
+  softbox.geometry.dispose(); softbox.material.dispose();
+  darkbox.geometry.dispose(); darkbox.material.dispose();
+  return reflections = environment.texture;
+}
 for (const display of document.querySelectorAll('.atelier-display')) {
   const viewport = display.querySelector('[data-scene]');
   const finishButtons = [...display.querySelectorAll('[data-finish]')];
@@ -9,18 +28,17 @@ for (const display of document.querySelectorAll('.atelier-display')) {
   const status = display.querySelector('[data-scene-status]');
 
   async function start() {
-    const THREE = await import('./assets/vendor/three/three.module.js');
+    const THREE = await loadThree();
     const hinged = display.closest(".hinged-catalogue");
-    const renderer = (hinged && hingedRenderer) || new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
+    const renderer = sharedRenderer ??= new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
     renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 0.95;
     renderer.setClearColor(0xf2f4ee, 0);
-    if (hinged) hingedRenderer = renderer;
-    const canvas = hinged ? document.createElement('canvas') : renderer.domElement;
-    const output = hinged && canvas.getContext('2d');
+    const canvas = catalogue ? document.createElement('canvas') : renderer.domElement;
+    const output = catalogue && canvas.getContext('2d');
     canvas.setAttribute('aria-hidden', 'true');
     viewport.append(canvas);
 
@@ -37,21 +55,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     sun.shadow.bias = -0.0002;
     scene.add(sun);
 
-    // A small studio environment supplies reflections without downloading texture maps.
-    const studio = new THREE.Scene();
-    studio.background = new THREE.Color(0xe6ede8);
-    const softbox = new THREE.Mesh(new THREE.BoxGeometry(6, 10, 1), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-    softbox.position.set(-5, 4, 3);
-    studio.add(softbox);
-    const darkbox = new THREE.Mesh(new THREE.BoxGeometry(5, 8, 1), new THREE.MeshBasicMaterial({ color: 0x56685e }));
-    darkbox.position.set(5, 1, -3);
-    studio.add(darkbox);
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const environment = pmrem.fromScene(studio, 0.1);
-    scene.environment = environment.texture;
-    pmrem.dispose();
-    softbox.geometry.dispose(); softbox.material.dispose();
-    darkbox.geometry.dispose(); darkbox.material.dispose();
+    scene.environment = environmentFor(THREE, renderer);
 
     const metal = new THREE.MeshStandardMaterial({ color: 0x303944, metalness: 0.88, roughness: 0.27 });
     const doorSkin = new THREE.MeshStandardMaterial({ color: 0x414345, metalness: 0.25, roughness: 0.57 });
@@ -171,7 +175,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     function render() {
       frame = 0;
-      if (!visible || document.hidden || !viewport.clientWidth || !viewport.clientHeight) return;
+      if (renderer.getContext().isContextLost() || !visible || document.hidden || !viewport.clientWidth || !viewport.clientHeight) return;
       angle += (targetAngle - angle) * (reduced.matches ? 1 : 0.17);
       door += (targetDoor - door) * (reduced.matches ? 1 : 0.14);
       const theta = THREE.MathUtils.degToRad(angle);
@@ -189,7 +193,7 @@ for (const display of document.querySelectorAll('.atelier-display')) {
         output.globalCompositeOperation = 'copy';
         output.drawImage(renderer.domElement, 0, 0);
       }
-      if (!viewport.hasAttribute('data-ready')) {
+      if (viewport.dataset.ready !== 'true') {
         viewport.dataset.ready = 'true';
         status.textContent = 'Concept visualization. Finishes and details are illustrative.';
       }
@@ -300,18 +304,15 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       requestRender();
     });
     ['pointerup','pointercancel','lostpointercapture'].forEach(name => viewport.addEventListener(name, () => { drag = null; }));
-    renderer.domElement.addEventListener('webglcontextlost', event => {
-      event.preventDefault();
+    const controls = display.querySelectorAll('[data-finish], [data-door], [data-reset-view], [data-rotation], [data-glass], .glass-mode select, [data-zoom]');
+    recoverCanvas(renderer.domElement, controls, () => {
+      reflections = null;
       viewport.dataset.ready = 'false';
-      status.textContent = '3D paused. Refresh to reload; a static concept is shown.';
-      finishButtons.forEach(button => { button.disabled = true; });
-      doorButton.disabled = resetButton.disabled = rotation.disabled = true;
-      if (zoom) zoom.disabled = true;
-      const selector = display.querySelector('[data-glass]');
-      if (selector) selector.disabled = true;
-      const mode = display.querySelector('.glass-mode select');
-      if (mode) mode.disabled = true;
-      visible = false;
+      status.textContent = '3D paused. A static concept is shown.';
+      controls.forEach(item => item.disabled = true);
+    }, () => {
+      scene.environment = environmentFor(THREE, renderer);
+      requestRender();
     });
     viewport.dataset.finish = finishButtons.find(button => button.getAttribute('aria-pressed') === 'true').dataset.finish;
     requestRender();
@@ -320,11 +321,23 @@ for (const display of document.querySelectorAll('.atelier-display')) {
   const loader = new IntersectionObserver(entries => {
     if (!entries[0].isIntersecting) return;
     loader.disconnect();
-    start().catch(() => {
+    start().catch(error => {
+      console.warn('Door preview unavailable', error);
       viewport.dataset.ready = 'false';
       viewport.querySelector('canvas')?.remove();
       status.textContent = 'Static concept view. Interactive 3D is unavailable on this browser.';
     });
-  }, {rootMargin:'150px'});
-  loader.observe(viewport);
+  }, {rootMargin:'350px'});
+  // The hidden timeline initially puts the door just under the fold.
+  // Wait for its layout before allocating a second renderer.
+  const timeline = document.querySelector('#manufacturing');
+  if (timeline && !timeline.dataset.initialized && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const observe = () => {
+      clearTimeout(timeout);
+      timeline.removeEventListener('scene-initialized',observe);
+      loader.observe(viewport);
+    };
+    const timeout = setTimeout(observe,4000);
+    timeline.addEventListener('scene-initialized',observe);
+  } else loader.observe(viewport);
 }

@@ -2,7 +2,7 @@
   "name": "eram-tech",
   "private": true,
   "scripts": {
-    "test": "node --test tests/enquiry.test.cjs tests/arabic.test.cjs"
+    "test": "node --test tests/enquiry.test.cjs tests/arabic.test.cjs tests/scenes.test.cjs"
   },
   "dependencies": {
     "sharp": "0.35.6"
