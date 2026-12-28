@@ -26,7 +26,7 @@ if (require.main === module) {
   const business = {
     '@type':'LocalBusiness','@id':origin+'/#business',name:'Eram Tech',alternateName:['Eram Tech Aluminum Solutions','إرم التقنية'],
     url:origin+'/',logo:origin+'/assets/eram-logo.svg',image:origin+'/assets/workshop-forecourt.jpg',
-    telephone:'+966542318339',email:'info@eramtech.co',areaServed:'Saudi Arabia',
+    telephone:'+966542318339',email:'info@eramtechksa.com',areaServed:'Saudi Arabia',
     address:{'@type':'PostalAddress',addressLocality:'Dammam',addressRegion:'Eastern Province',addressCountry:'SA'},
     geo:{'@type':'GeoCoordinates',latitude:26.448895,longitude:50.039623},
     hasMap:'https://maps.google.com/?q=26.448895,50.039623',
