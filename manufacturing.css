@@ -1,5 +1,5 @@
 #manufacturing{--stage:calc(100svh - var(--header));height:var(--stage);scroll-margin-top:var(--header);color:#fff;background:#101418}
-.manufacturing-view{position:sticky;top:var(--header);height:var(--stage);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 68% 42%,var(--sky),#34363f 56%,var(--walnut))}
+.manufacturing-view{position:relative;height:var(--stage);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 68% 42%,var(--sky),#34363f 56%,var(--walnut))}
 .manufacturing-view canvas,.manufacturing-view::after{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
 .manufacturing-view::after{content:"";z-index:-1;background:linear-gradient(90deg,#211c1adb,transparent 61%),linear-gradient(#080a0d99,transparent 22%,transparent 60%,#211c1ad9)}
 .manufacturing-top,.manufacturing-footer,.manufacturing-title{position:absolute;left:5%;right:5%}

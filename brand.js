@@ -57,10 +57,6 @@
   if(!window.gsap)return;
   const media=gsap.matchMedia();
   media.add('(prefers-reduced-motion: no-preference)',()=>{
-    const smooth=window.Lenis && matchMedia('(pointer:fine)').matches
-      ? new Lenis({autoRaf:true,lerp:.135,allowNestedScroll:true,
-          prevent:node=>node.closest?.('dialog,[role="dialog"],[data-scene],textarea,select')})
-      : null;
     const shots=new Map();
     const nearby=new Set();
     const clamp=gsap.utils.clamp(0,1);
@@ -86,13 +82,9 @@
       tl.from(el,{clipPath:'inset(10% 8% 10% 8% round 14px)'},0)
         .from(el.querySelector('img'),{scale:1.18,duration:1.35},0);
     }
-    // Carry the camera move across the seam without moving the workshop controls.
     const entrance=document.querySelector('#entrance');
     shot(entrance,tl=>{
-      if(scene){
-        tl.fromTo(scene,{'--drift':'0%'},{'--drift':'32%',ease:'power1.inOut'},0)
-          .fromTo(scene,{'--seam':0},{'--seam':1,duration:.55,ease:'power1.out'},0);
-      }
+      tl.fromTo(scene,{'--seam':0},{'--seam':1,duration:.55,ease:'power1.out'},0);
       tl.from('.atelier-display',{yPercent:-7,scale:1.14,opacity:.35,
         transformOrigin:'50% 35%',ease:'power2.out'},0);
       copy(tl,document.querySelector('.entrance-copy'),.08);
@@ -139,7 +131,7 @@
       removeEventListener('scroll',cue);
       removeEventListener('resize',cue);
       document.documentElement.classList.remove('motion-home');
-      smooth?.destroy();
+
     };
   });
 })();

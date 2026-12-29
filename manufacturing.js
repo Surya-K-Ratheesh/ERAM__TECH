@@ -379,9 +379,10 @@ function start(){
     resize();
   }
   show();
-  if(location.hash==='#manufacturing')section.scrollIntoView({behavior:'instant'});
   addEventListener('scroll',schedule,{passive:true});
-  new ResizeObserver(resize).observe(view);
+  const sizes=new ResizeObserver(resize);
+  sizes.observe(view);
+  sizes.observe(document.querySelector('.site-header'));
   recoverCanvas(renderer.domElement, [], fallback, () => {
     reflections(renderer,scene);
     show();

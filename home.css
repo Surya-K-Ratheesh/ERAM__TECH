@@ -7,7 +7,7 @@
   place-items:center;
   overflow:hidden;
   height:calc(100vh - var(--nav));
-  height:calc(100dvh - var(--nav));
+  height:calc(100svh - var(--nav));
   background:#39342f;
   container-type:size;
 }
@@ -73,7 +73,6 @@ html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,
 .motion-home #our-workshop figure,.motion-home .material-stage,.motion-home .product-art{overflow:hidden}
 .motion-home .product-art,.motion-home #our-workshop figure,.motion-home .material-stage{clip-path:inset(0% 0% 0% 0% round 0px)}
 .motion-home main :focus-visible{opacity:1!important}
-.motion-home .manufacturing-view canvas{translate:0 var(--drift,0%)}
 .motion-home .manufacturing-view::before{
   content:"";position:absolute;inset:auto 0 0;height:min(18svh,160px);
   pointer-events:none;background:radial-gradient(ellipse at 82% 50%,#bec7d6,transparent 54%),linear-gradient(110deg,var(--sand),var(--paper) 50%,#e1e5ed);
