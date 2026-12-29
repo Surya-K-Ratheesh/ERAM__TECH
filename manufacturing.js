@@ -166,7 +166,7 @@ function fallback(){
   link.setAttribute('aria-label','Explore the entrance');
 }
 function canOffload(){
-  return view.clientWidth<=760 && typeof Worker==='function' &&
+  return typeof Worker==='function' &&
     typeof OffscreenCanvas==='function' && !!HTMLCanvasElement.prototype.transferControlToOffscreen;
 }
 // Reserve the scroll range before fragment navigation.
@@ -220,7 +220,7 @@ section.addEventListener('focusin',requestScene);
 link.addEventListener('pointerenter',warmup,{once:true});
 reduced.addEventListener('change',reserve);
 reserve();
-// Prepare one mobile frame during the intro unless data saving is enabled.
+// Prepare one frame during the intro unless data saving is enabled.
 if(canOffload() && !navigator.connection?.saveData){
   window.addEventListener('load',()=>setTimeout(()=>{
     if(!document.hidden && scrollY===0 && canOffload())requestScene();
