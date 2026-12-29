@@ -55,15 +55,22 @@ html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,
   place-items:center;
   color:white;
 }
-.brand-down:hover{background:var(--sand);color:var(--ink)}
+.brand-stage .brand-down:hover{background:var(--paper);color:var(--ink)}
+.brand-stage .brand-down:focus-visible{outline:3px solid white;outline-offset:4px}
 .brand-stage a:focus-visible{outline-color:white}
 #entrance{scroll-margin-top:110px}
 .entrance-copy h2{font-size:clamp(38px,4.4vw,68px);letter-spacing:-.055em;line-height:1.04}
 .entrance-copy p{max-width:350px;margin:22px 0}
 @media(max-width:760px){
   .home-intro{--nav:110px}
-
+  .site-header .language-switch{min-height:44px;display:inline-flex;align-items:center}
+  .site-header .site-nav a{min-height:44px;display:inline-flex;align-items:center}
+  html[dir=rtl] .brand-stage #home-title{width:max-content}
   .entrance-copy{padding-bottom:25px}
+}
+@media(max-width:360px){
+  .site-header .header-inner{width:calc(100% - 24px)}
+  .site-header .site-nav{gap:3px}
 }
 @media(max-height:520px){
 

@@ -306,6 +306,7 @@ function start(){
   function playback(on){
     if(on && !playing)origin=performance.now()-p*duration;
     playing=on;
+    toggle.toggleAttribute('data-paused',!playing);
     toggle.textContent=playing?'Pause':'Play';
     lastTime=0;
     schedule();
