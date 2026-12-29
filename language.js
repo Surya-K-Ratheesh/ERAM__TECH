@@ -126,7 +126,6 @@
     "Projects": "المشاريع",
     "Contact Us": "تواصل معنا",
     "ERAM TECH": "إرم التقنية",
-    "TECH": "التقنية",
     "ALUMINUM SOLUTIONS": "حلول الألمنيوم",
     "ERAM TECH / Door fabrication": "إرم التقنية / تصنيع الأبواب",
     "Skip to door": "انتقل إلى الباب",
