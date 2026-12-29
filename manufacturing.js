@@ -411,19 +411,27 @@ async function initialize(){
 // Reserve the scroll range before fragment navigation, but leave the GPU
 // idle until the visitor approaches the timeline.
 let requested = false;
-const observer = new IntersectionObserver(entries => {
-  if (entries.some(entry => entry.isIntersecting)) requestScene();
-}, {rootMargin:'0px 0px -4px 0px'});
+// Mobile header measurements can briefly expose a sliver of the workshop
+// during layout. Start on navigation instead, keeping the page-time clock.
+function approach(){
+  if(scrollY<=0)return;
+  const rect=section.getBoundingClientRect();
+  if(rect.top<=innerHeight+120 && rect.bottom>=-120)requestScene();
+}
+function warmup(){
+  if(!reduced.matches)loadThree().catch(()=>{});
+}
 function requestScene(){
   if (requested || reduced.matches) return;
   requested = true;
-  observer.disconnect();
+  removeEventListener('scroll',approach);
+  removeEventListener('pageshow',approach);
+  removeEventListener('touchstart',warmup);
   reduced.removeEventListener('change',reserve);
   initialize();
 }
 function reserve(){
   if (reduced.matches) {
-    observer.disconnect();
     fallback();
     return;
   }
@@ -431,9 +439,12 @@ function reserve(){
   section.hidden=false;
   link.href='#manufacturing';
   link.setAttribute('aria-label','See how the door is made');
-  observer.observe(section);
   if (location.hash==='#manufacturing') requestScene();
+  else approach();
 }
+addEventListener('scroll',approach,{passive:true});
+addEventListener('pageshow',approach);
+addEventListener('touchstart',warmup,{passive:true,once:true});
 section.addEventListener('scene-request',requestScene);
 section.addEventListener('focusin',requestScene);
 link.addEventListener('pointerenter',requestScene);
