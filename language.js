@@ -123,6 +123,7 @@
     "Home": "الرئيسية",
     "About Us": "من نحن",
     "Products": "المنتجات",
+    "Contact": "تواصل معنا",
     "Projects": "المشاريع",
     "Contact Us": "تواصل معنا",
     "ERAM TECH": "إرم التقنية",
