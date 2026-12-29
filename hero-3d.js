@@ -327,7 +327,8 @@ for (const display of document.querySelectorAll('.atelier-display')) {
       viewport.querySelector('canvas')?.remove();
       status.textContent = 'Static concept view. Interactive 3D is unavailable on this browser.';
     });
-  }, {rootMargin:'350px'});
+  // Avoid starting a second WebGL context during the mobile workshop glide.
+  }, {rootMargin:document.querySelector('#manufacturing') && innerWidth<=760 ? '0px' : '350px'});
   // The hidden timeline initially puts the door just under the fold.
   // Wait for its layout before allocating a second renderer.
   const timeline = document.querySelector('#manufacturing');

@@ -19,12 +19,16 @@
       root.classList.remove('logo-opening','landing');
       mark.remove();
     };
-    for(const type of ['wheel','touchstart','pointerdown','keydown','resize','pagehide']){
+    const initialWidth=innerWidth;
+    window.addEventListener('resize',()=>{
+      if(innerWidth!==initialWidth)finish();
+    },{signal});
+    for(const type of ['wheel','touchstart','pointerdown','keydown','pagehide']){
       window.addEventListener(type,finish,{signal,passive:true});
     }
     reduced.addEventListener('change',finish,{signal});
     try{
-      if(scrollY || reduced.matches)return;
+      if(reduced.matches)return;
       await logo.decode();
       if(signal.aborted || !root.classList.contains('logo-opening'))return;
       sessionStorage.setItem('eram-welcome','1');

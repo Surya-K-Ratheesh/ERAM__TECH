@@ -1,7 +1,8 @@
 (() => {
   // Decide before first paint so the landing page doesn't flash behind the mark.
-  const replay = new URLSearchParams(location.search).get('preview') === 'logo';
-  if (document.currentScript?.hasAttribute('data-welcome') && !location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+  const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  const replay = reload || new URLSearchParams(location.search).get('preview') === 'logo';
+  if (document.currentScript?.hasAttribute('data-welcome') && (reload || !location.hash) && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     try {
       if (replay || !sessionStorage.getItem('eram-welcome')) {
         document.documentElement.classList.add('logo-opening');
