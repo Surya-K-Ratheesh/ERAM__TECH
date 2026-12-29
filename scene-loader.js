@@ -1,4 +1,14 @@
 (() => {
+  // Decide before first paint so the landing page doesn't flash behind the mark.
+  const replay = new URLSearchParams(location.search).get('preview') === 'logo';
+  if (document.currentScript?.hasAttribute('data-welcome') && !location.hash && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    try {
+      if (replay || !sessionStorage.getItem('eram-welcome')) {
+        document.documentElement.classList.add('logo-opening');
+        setTimeout(() => document.documentElement.classList.remove('logo-opening'), 5000);
+      }
+    } catch { /* Show the normal homepage when storage is blocked. */ }
+  }
   const styles = document.querySelector('[data-scene-styles]');
   if (styles) {
     const activate = () => { styles.media = 'all'; };

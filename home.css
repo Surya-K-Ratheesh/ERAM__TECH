@@ -1,3 +1,18 @@
+.logo-opening::before{
+  content:"";position:fixed;inset:0;z-index:2147483645;
+  background:radial-gradient(ellipse at 50% 48%,#fff 12%,#faf9f6 55%,#e9edf2);pointer-events:none;
+}
+.logo-opening .site-header .brand img{opacity:0}
+.logo-opening .opening-mark{
+  position:fixed;inset:0 auto auto 0;z-index:2147483647;pointer-events:none;
+  width:min(74vw,440px,110svh);aspect-ratio:578/174;transform-origin:0 0;
+  mix-blend-mode:multiply;direction:ltr
+}
+.opening-mark svg,.opening-mark img{position:absolute;inset:0;width:100%;height:100%}
+.opening-mark svg{overflow:visible}
+.opening-mark img{clip-path:inset(0 71% 0 29%)}
+.opening-mark .guides{opacity:0}
+.logo-opening.landing::before{opacity:0;transition:opacity .68s .18s cubic-bezier(.45,0,.26,1)}
 .home-intro{
   --nav:91px;
 }

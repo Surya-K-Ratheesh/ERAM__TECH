@@ -28,11 +28,11 @@
 <link rel="stylesheet" href="/editorial.css?v=11">
 <link rel="stylesheet" href="/hero-3d.css?v=3" media="print" data-scene-styles>
 <noscript><link rel="stylesheet" href="/hero-3d.css?v=3"></noscript>
-<script src="/scene-loader.js"></script>
+<script src="/scene-loader.js?v=2" data-welcome></script>
 <script type="module" src="/hero-3d.js?v=assembly3"></script>
 <script src="/architecture.js?v=5" defer></script>
-<link rel="stylesheet" href="/home.css?v=30">
-<script src="/brand.js?v=16" defer></script>
+<link rel="stylesheet" href="/home.css?v=33">
+<script src="/brand.js?v=19" defer></script>
 <link rel="stylesheet" href="/manufacturing.css?v=5">
 <script type="module" src="/manufacturing.js?v=10"></script>
 <link rel="stylesheet" href="/language.css">
@@ -40,6 +40,20 @@
 <script defer src="/analytics.js"></script>
 </head>
 <body>
+<template id="opening-art">
+  <div class="opening-mark" aria-hidden="true">
+    <svg viewBox="0 0 578 174" fill="none" stroke-width="16" stroke-linecap="square">
+      <g class="guides" stroke="#49617b" stroke-width=".65" stroke-linecap="butt">
+        <path d="M-110 14H264M-65 156H220M15 -94V268M124 -60V234"/>
+        <circle cx="15" cy="14" r="3"/><circle cx="124" cy="156" r="3"/>
+      </g>
+      <path pathLength="1" stroke="#dd1e2c" d="M107 156H15V14H124V32"/>
+      <path pathLength="1" stroke="#dd1e2c" d="M16 89H72"/>
+      <path pathLength="1" stroke="#0b499d" d="M99 59H148"/>
+      <path pathLength="1" stroke="#0b499d" d="M124 60V156"/>
+    </svg>
+  </div>
+</template>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header"><div class="wrap header-inner"><a class="brand" href="/" aria-label="Eram Tech home"><img src="/assets/eram-logo.svg" width="199" height="60" alt="Eram Tech Aluminium Solutions"></a>
 <nav id="primary-nav" class="site-nav" aria-label="Primary navigation">
