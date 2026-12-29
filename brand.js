@@ -20,6 +20,7 @@
       };
       const timer = setTimeout(done,2000);
       scene.addEventListener('scene-initialized',done);
+      scene.dispatchEvent(new Event('scene-request'));
     });
   }
   async function advance(){

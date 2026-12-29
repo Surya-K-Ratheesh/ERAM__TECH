@@ -3,7 +3,7 @@ const {sitemap}=require('./seo.cjs');
 const types={webmanifest:'application/manifest+json',html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',jpeg:'image/jpeg',ttf:'font/ttf',woff2:'font/woff2',mp4:'video/mp4',webm:'video/webm',png:'image/png',webp:'image/webp',ico:'image/x-icon',avif:'image/avif',txt:'text/plain',hdr:'application/octet-stream',glb:'model/gltf-binary'};
 const port=Number(process.env.PORT || 3000);
 const origin='http://127.0.0.1:'+port;
-const headers=require('../vercel.json').headers[0].headers;
+const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)').headers;
 require('node:http').createServer((req,res)=>{
   for(const {key,value} of headers) res.setHeader(key,value);
   let file=new URL(req.url,origin).pathname.slice(1);

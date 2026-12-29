@@ -378,5 +378,34 @@ async function initialize(){
     section.dispatchEvent(new Event('scene-initialized'));
   }
 }
-if (!reduced.matches) initialize();
-else reduced.addEventListener('change',initialize,{once:true});
+// Reserve the scroll range before fragment navigation, but leave the GPU
+// idle until the visitor approaches the timeline.
+let requested = false;
+const observer = new IntersectionObserver(entries => {
+  if (entries.some(entry => entry.isIntersecting)) requestScene();
+}, {rootMargin:'0px 0px -4px 0px'});
+function requestScene(){
+  if (requested || reduced.matches) return;
+  requested = true;
+  observer.disconnect();
+  reduced.removeEventListener('change',reserve);
+  initialize();
+}
+function reserve(){
+  if (reduced.matches) {
+    observer.disconnect();
+    fallback();
+    return;
+  }
+  section.style.setProperty('--header',document.querySelector('.site-header').offsetHeight+'px');
+  section.hidden=false;
+  link.href='#manufacturing';
+  link.setAttribute('aria-label','See how the door is made');
+  observer.observe(section);
+  if (location.hash==='#manufacturing') requestScene();
+}
+section.addEventListener('scene-request',requestScene);
+section.addEventListener('focusin',requestScene);
+link.addEventListener('pointerenter',requestScene);
+reduced.addEventListener('change',reserve);
+reserve();

@@ -607,6 +607,15 @@
       page.name = document.title;
       page.alternateName = rtl ? englishTitle : title.dataset.ar;
       page.description = description.content;
+      const service = page.mainEntity;
+      if (service?.['@type'] === 'Service') {
+        const isArabic = /[\u0600-\u06ff]/.test(service.name);
+        if (isArabic !== rtl) {
+          [service.name, service.alternateName] = [service.alternateName, service.name];
+        }
+        service.serviceType = service.name;
+        service.url = page.url;
+      }
       schema.textContent = JSON.stringify(data);
     }
     for (const anchor of document.querySelectorAll('a[href^="/"]')) {

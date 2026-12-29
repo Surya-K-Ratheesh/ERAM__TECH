@@ -47,6 +47,9 @@ switch (process.argv[2]) {
   case 'build':
     fs.mkdirSync('dist');
     publish();
+    // IndexNow requires its public verification file at the host root.
+    const key = require('./indexnow.cjs').key;
+    fs.writeFileSync('dist/'+key+'.txt',key);
     // A fresh module graph for one retry, copied only from the checked vendor files.
     const vendor = 'dist/assets/vendor/three';
     fs.mkdirSync(vendor+'/retry');

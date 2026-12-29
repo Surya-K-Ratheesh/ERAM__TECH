@@ -53,6 +53,10 @@ module.exports = function renderArabic(dir) {
     const page = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'][0];
     assert.equal(page.url,url);
     assert.equal(page.inLanguage,'ar');
+    if (page.mainEntity?.['@type']==='Service') {
+      assert.equal(page.mainEntity.url,url);
+      assert.match(page.mainEntity.name,/[\u0600-\u06ff]/);
+    }
     fs.writeFileSync(path.join(dir,route.destination),dom.serialize());
     dom.window.close();
   }
