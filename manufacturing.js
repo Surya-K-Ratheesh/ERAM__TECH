@@ -296,18 +296,47 @@ function start(){
   studio(renderer,scene);
   const animate=workshop(scene);
   const title=view.querySelector('.manufacturing-title');
-  const [previous,next]=view.querySelectorAll('button');
+  const [toggle,previous,next]=view.querySelectorAll('button');
   const track=view.querySelector('.manufacturing-track div');
   let frame=0,active=-1,p=0,header=0,lastTime=0;
+  const duration=24000;
+  // Use navigation time so the loop runs even before Three.js loads.
+  // Offscreen frames cost no GPU time. Seeking and pausing reset the origin.
+  let playing=true,seek=null,origin=0;
+  function playback(on){
+    if(on && !playing)origin=performance.now()-p*duration;
+    playing=on;
+    toggle.textContent=playing?'Pause':'Play';
+    lastTime=0;
+    schedule();
+  }
+  toggle.onclick=()=>{
+    seek=null;
+    playback(!playing);
+  };
+  document.addEventListener('visibilitychange',()=>{
+    lastTime=0;
+    if(!document.hidden)schedule();
+  });
   function render(time){
     frame=0;
     const rect=section.getBoundingClientRect();
-    if(rect.bottom<0 || rect.top>innerHeight || section.hidden)return;
-    const target=T.MathUtils.clamp((header-rect.top)/(rect.height-view.clientHeight),0,1);
-    p=mix(p,target,1-Math.exp(-(time-lastTime)/78));
+    const visible=Math.min(innerHeight,rect.bottom)-Math.max(header,rect.top);
+    if(visible<=0 || section.hidden || document.hidden){
+      if(seek!==null){p=seek;seek=null}
+      lastTime=0;
+      return;
+    }
+    if(seek!==null){
+      const dt=lastTime?time-lastTime:0;
+      p=mix(p,seek,1-Math.exp(-dt/100));
+      if(Math.abs(p-seek)<.001){p=seek;seek=null;origin=time-p*duration}
+      schedule();
+    }else if(playing){
+      p=(Math.max(0,time-origin)%duration)/duration;
+      schedule();
+    }
     lastTime=time;
-    if(Math.abs(p-target)>.0001)schedule();
-    else p=target;
     animate(p,camera,view.clientWidth<=760);
     renderer.domElement.style.opacity=.65+.35*smooth(Math.abs(p-.456),0,.012);
     renderer.render(scene,camera);
@@ -336,8 +365,9 @@ function start(){
   }
   function go(index){
     if(index>=stages.length)return document.querySelector('#entrance').scrollIntoView({behavior:'smooth'});
-    const top=scrollY+section.getBoundingClientRect().top-header;
-    scrollTo({top:top+stages[index][0]*(section.offsetHeight-view.offsetHeight),behavior:'smooth'});
+    seek=stages[Math.max(0,index)][0];
+    origin=performance.now()-seek*duration;
+    playback(playing);
   }
   previous.onclick=()=>go(active-1);
   next.onclick=()=>go(active+1);
