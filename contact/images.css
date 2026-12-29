@@ -11,3 +11,15 @@
 .image-list img{width:54px;height:54px;border-radius:6px;object-fit:cover}
 .image-list bdi{flex:1;overflow-wrap:anywhere;min-width:0}
 .image-list button{background:white;color:#354860;border:0;border-radius:50%;width:40px;height:40px;font-size:20px;cursor:pointer}
+.enquiry-receipt:not([hidden]){
+  display:flex;align-items:center;gap:10px;min-height:48px;
+  font-size:14px;font-weight:600;color:#153454;
+}
+.enquiry-receipt::before{
+  content:"";width:12px;height:12px;border:2px solid #15345433;
+  border-top-color:#0b499d;border-radius:50%;
+}
+@media(prefers-reduced-motion:no-preference){
+  .enquiry-receipt::before{animation:enquiry-spin .85s linear infinite}
+}
+@keyframes enquiry-spin{to{transform:rotate(1turn)}}

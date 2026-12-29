@@ -249,6 +249,7 @@
     "something exceptional.": "شيئاً استثنائياً",
     "Start a conversation": "ابدأ المحادثة",
     "ERAM": "إرم",
+    "TECH": "التقنية",
     "TECH.": "التقنية",
     "Professional aluminum, glass and stainless steel fabrication for architectural projects across Saudi Arabia.": "تصنيع الألمنيوم والزجاج والفولاذ المقاوم للصدأ للمشاريع المعمارية في أنحاء المملكة.",
     "Explore": "استكشف",

@@ -15,16 +15,21 @@
 .brand-cover{object-fit:cover;object-position:50% 54%}
 .skyline::after{
   content:"";
-  background:linear-gradient(#10203780,transparent 46%,transparent 70%,#160f0c68);
+  background:linear-gradient(#edf5fcee,#edf5fcc9 21%,transparent 43%,transparent 70%,#160f0c68);
 }
 .brand-stage #home-title{
   position:absolute;z-index:1;left:50%;top:17%;transform:translate(-50%,-50%);
-  margin:0;text-align:center;white-space:nowrap;color:white;
-  font-weight:700;font-size:min(15cqw,16cqh);line-height:1;letter-spacing:-.055em;
+  margin:0;text-align:center;white-space:nowrap;color:#153454;
+  font-weight:700;font-size:min(14cqw,15cqh);line-height:1;letter-spacing:-.04em;
 }
+.brand-stage #home-title b{font-weight:inherit;color:#dd1e2c}
+.brand-stage #home-title b+b{color:#0b499d}
 .brand-stage #home-title span{
-  display:block;margin-top:.85em;font-size:clamp(11px,1.35cqw,26px);
-  font-weight:600;letter-spacing:.22em;line-height:1.3;
+  display:flex;align-items:center;justify-content:center;gap:1em;margin-top:.65em;font-size:clamp(10px,1.2cqw,24px);
+  font-weight:600;letter-spacing:.26em;line-height:1.3;
+}
+.brand-stage #home-title span::before,.brand-stage #home-title span::after{
+  content:"";width:min(3em,7cqw);height:1px;background:currentColor;opacity:.55;
 }
 html[dir=rtl] .brand-stage #home-title{letter-spacing:0;line-height:1.15;font-size:min(13cqw,22cqh)}
 html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,.19em);margin-top:.25em}
@@ -36,7 +41,7 @@ html[dir=rtl] .brand-stage #home-title span{letter-spacing:0;font-size:max(16px,
   .brand-stage #home-title{top:10.5%;font-size:12cqh}
   .brand-stage #home-title span{font-size:clamp(10px,1.9cqh,26px);margin-top:.35em}
   html[dir=rtl] .brand-stage #home-title{font-size:10cqh}
-  .skyline::after{background:linear-gradient(#0e1b2db0,#18253759 24%,transparent 48%,#19130842)}
+  .skyline::after{background:linear-gradient(#edf5fcee,#edf5fcc9 15%,transparent 32%,transparent 65%,#19130842)}
 }
 .brand-stage .brand-down{background:#17191d40;color:white;backdrop-filter:blur(5px)}
 .brand-down{

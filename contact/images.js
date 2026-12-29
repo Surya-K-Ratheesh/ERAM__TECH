@@ -18,6 +18,17 @@
   actions.style.cssText = 'display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px';
   send.before(actions);
   actions.append(send, direct);
+  const receipt = document.createElement('div');
+  receipt.className = 'enquiry-receipt';
+  receipt.setAttribute('role','status');
+  receipt.hidden = true;
+  send.after(receipt);
+  function showReceipt(state) {
+    const topic = form.elements.interest.selectedOptions[0].textContent;
+    receipt.textContent = topic + ' · ' + state;
+    receipt.hidden = false;
+    send.style.display = 'none';
+  }
   actions.after(hint);
   function translate() {
     direct.textContent = isArabic() ? 'فتح مسودة واتساب ↗' : 'Open WhatsApp draft ↗';
@@ -55,6 +66,9 @@
   });
   function resetButton() {
     clearTimeout(delay);
+    receipt.hidden = true;
+    receipt.textContent = '';
+    send.style.removeProperty('display');
     for (const item of form.elements) item.disabled = false;
     send.disabled = false;
     send.removeAttribute('aria-busy');
@@ -84,7 +98,7 @@
     alert.textContent = '';
     for (const item of form.elements) item.disabled = true;
     send.setAttribute('aria-busy','true');
-    send.firstChild.textContent = arabic ? 'جارٍ الإرسال…' : 'Sending…';
+    showReceipt(arabic ? 'جارٍ الإرسال…' : 'Sending…');
     delay = setTimeout(() => {
       alert.textContent = arabic ? 'يرجى الانتظار أو استخدام واتساب.' : 'Still waiting for confirmation. WhatsApp is available below.';
     }, 5000);
@@ -106,10 +120,12 @@
       if (response.status === 429) throw Error('busy');
       if (!response.ok || !(await response.json()).accepted) throw Error('unconfirmed');
       clearTimeout(delay);
+      showReceipt(arabic ? 'تم الإرسال' : 'Sent');
       document.dispatchEvent(new Event('enquiry-accepted'));
       location.assign('/thank-you/' + (arabic ? '?lang=ar' : ''));
     } catch (err) {
       resetButton();
+      send.focus({preventScroll:true});
       if (err.message === 'photo') alert.textContent = arabic ? 'جرّب صوراً أصغر بصيغة JPG أو PNG.' : 'Try smaller JPG or PNG photos.';
       else if (err.message === 'busy') alert.textContent = arabic ? 'يرجى المحاولة بعد دقيقة.' : 'Please wait a minute before retrying.';
       else alert.textContent = arabic ? 'تعذر تأكيد الإرسال. احتفظنا بالتفاصيل هنا. يمكنك استخدام واتساب.' : 'We could not confirm submission. Your details are still here. Try WhatsApp.';
