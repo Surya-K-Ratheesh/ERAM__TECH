@@ -341,6 +341,7 @@ function start(){
     animate(p,camera,view.clientWidth<=760);
     renderer.domElement.style.opacity=.65+.35*smooth(Math.abs(p-.456),0,.012);
     renderer.render(scene,camera);
+    if(!view.classList.contains('rendered'))view.classList.add('rendered');
     const index=[.13,.294,.456,.595,.728,.911].filter(n=>p>=n).length;
     if(index!==active){
       active=index;
@@ -413,12 +414,18 @@ async function initialize(){
 // Reserve the scroll range before fragment navigation, but leave the GPU
 // idle until the visitor approaches the timeline.
 let requested = false;
+let settle;
 // Mobile header measurements can briefly expose a sliver of the workshop
 // during layout. Start on navigation instead, keeping the page-time clock.
 function approach(){
-  if(scrollY<=0)return;
+  clearTimeout(settle);
+  if(scrollY<=0 || reduced.matches)return;
   const rect=section.getBoundingClientRect();
-  if(rect.top<=innerHeight+120 && rect.bottom>=-120)requestScene();
+  if(rect.top<=innerHeight+120 && rect.bottom>=-120){
+    // Download during the glide, compile only when the viewport settles.
+    warmup();
+    settle=setTimeout(requestScene,100);
+  }
 }
 function warmup(){
   if(!reduced.matches)loadThree().catch(()=>{});
@@ -426,6 +433,7 @@ function warmup(){
 function requestScene(){
   if (requested || reduced.matches) return;
   requested = true;
+  clearTimeout(settle);
   removeEventListener('scroll',approach);
   removeEventListener('pageshow',approach);
   removeEventListener('touchstart',warmup);
@@ -447,8 +455,8 @@ function reserve(){
 addEventListener('scroll',approach,{passive:true});
 addEventListener('pageshow',approach);
 addEventListener('touchstart',warmup,{passive:true,once:true});
-section.addEventListener('scene-request',requestScene);
+section.addEventListener('scene-approach',warmup,{once:true});
 section.addEventListener('focusin',requestScene);
-link.addEventListener('pointerenter',requestScene);
+link.addEventListener('pointerenter',warmup,{once:true});
 reduced.addEventListener('change',reserve);
 reserve();

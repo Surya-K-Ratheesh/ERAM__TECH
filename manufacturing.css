@@ -46,3 +46,14 @@ html[dir=rtl] .manufacturing-footer button.playback{transform:none;letter-spacin
 }
 @media(max-height:500px){.manufacturing-title{bottom:26%}.manufacturing-title h2{font-size:30px;margin:4px 0}.manufacturing-top{top:0}.manufacturing-title p{font-size:12px}}
 @media(prefers-reduced-motion:reduce){#manufacturing{display:none}}
+.manufacturing-view::before{
+  content:"";position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:center / cover no-repeat url('/assets/workshop-1280.webp'),radial-gradient(ellipse at 68% 42%,var(--sky),#34363f 56%,var(--walnut));
+  transition:opacity .24s ease-out;
+}
+@media(max-width:760px){
+  .manufacturing-view::before{background-image:url('/assets/workshop-480.webp'),radial-gradient(ellipse at 68% 42%,var(--sky),#34363f 56%,var(--walnut))}
+}
+.manufacturing-view canvas{z-index:-3}
+.manufacturing-view.rendered::before{opacity:0}
+.manufacturing-view:not(.rendered) :is(.manufacturing-title,.manufacturing-footer){visibility:hidden}
