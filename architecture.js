@@ -25,27 +25,35 @@
     }
     nav.classList.add('pill-nav');
     place(current, false);
-    // A quick tap can navigate before the glide finishes. Continue from
-    // the last visible position without holding up the browser's navigation.
-    let pending;
-    try {
-      const saved = JSON.parse(sessionStorage.getItem('eram-nav'));
-      sessionStorage.removeItem('eram-nav');
-      if (current && saved?.path === current.pathname && motion.matches &&
-          saved.viewport === innerWidth && Date.now() - saved.time < 3000) {
-        pending = saved;
+    // Finish one uninterrupted glide while the browser fetches the destination.
+    let pending, timer;
+    function cancelNavigation() {
+      clearTimeout(timer);
+      pending = null;
+    }
+    function navigate() {
+      if (!pending) return;
+      const url = pending;
+      cancelNavigation();
+      location.assign(url);
+    }
+    nav.addEventListener('transitionend', event => {
+      if (event.target === nav && event.pseudoElement === '::before' &&
+          event.propertyName === 'transform') navigate();
+    });
+    window.addEventListener('pagehide', cancelNavigation);
+    document.addEventListener('click', event => {
+      if (!pending || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const action = event.target.closest('a,button');
+      if (action && !links.includes(action)) {
+        cancelNavigation();
+        selected = current;
+        place(current);
       }
-    } catch { /* Storage is optional. */ }
+    }, true);
     const size = new ResizeObserver(() => {
       place(selected, false);
       shadow(hovered);
-      if (!pending) return;
-      const start = pending;
-      pending = null;
-      if (Math.abs(start.x-current.offsetLeft)<2) return;
-      nav.style.setProperty('--pill-x',start.x+'px');
-      nav.style.setProperty('--pill-w',start.width+'px');
-      requestAnimationFrame(() => place(selected));
     });
     for (const link of links) {
       size.observe(link);
@@ -55,17 +63,23 @@
       });
       link.addEventListener('click', event => {
         if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        if (pending === link.href) {
+          event.preventDefault();
+          return;
+        }
+        cancelNavigation();
+        if (!selected || !motion.matches || link === selected ||
+            link.origin !== location.origin || link.target || link.hasAttribute('download')) return;
+        event.preventDefault();
         selected = link;
         shadow(null);
         place(link);
-        if (!motion.matches) return;
-        try {
-          const pill = getComputedStyle(nav,'::before');
-          sessionStorage.setItem('eram-nav',JSON.stringify({
-            path:link.pathname, time:Date.now(), viewport:innerWidth,
-            x:new DOMMatrix(pill.transform).m41, width:parseFloat(pill.width)
-          }));
-        } catch { /* Native links work without storage. */ }
+        pending = link.href;
+        timer = setTimeout(navigate, 400); // Fallback if a resize cancels the transition.
+        const hint = document.createElement('link');
+        hint.rel = 'prefetch';
+        hint.href = pending;
+        document.head.append(hint);
       });
     }
     const leave = () => shadow(null);

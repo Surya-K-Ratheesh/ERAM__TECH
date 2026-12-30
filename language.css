@@ -107,8 +107,8 @@ body .site-header.is-scrolled {
     transition:transform .32s cubic-bezier(.22,1,.36,1),width .3s ease,opacity .15s ease;
   }
   .site-header .pill-nav.glide::before {
-    transition:transform .48s cubic-bezier(.22,1,.36,1),
-      width .44s cubic-bezier(.22,1,.36,1), opacity .18s ease;
+    transition:transform .34s cubic-bezier(.32,.04,.16,1),
+      width .34s cubic-bezier(.32,.04,.16,1);
   }
 }
 .site-header .site-nav > a:focus-visible {
@@ -128,8 +128,12 @@ body .site-header.is-scrolled {
 @media (min-width:761px) and (max-width:950px) {
   .site-header .site-nav > a:not(.nav-contact) {padding-inline:9px}
 }
+@media (max-width:360px) {
+  .site-header .header-inner {width:calc(100% - 24px)}
+}
 @media (max-width:760px) {
   .site-header .header-inner .site-nav {gap:0;border-top-color:#20375420;padding-block:5px}
+  .site-header .language-switch {min-height:44px}
   .site-header .site-nav > a:not(.nav-contact) {
     min-height:38px;
     padding-inline:clamp(3px,calc(7vw - 19px),16px);
