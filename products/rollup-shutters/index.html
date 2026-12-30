@@ -26,11 +26,28 @@
 <link rel="preload" href="/assets/fonts/dm-sans-regular.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="icon" href="/assets/eram-icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/architecture.css?v=5">
+<link rel="stylesheet" href="/products/doors/door.css?v=photos2">
+<script defer src="/products/doors/photos.js?v=2"></script>
+<link rel="stylesheet" href="/hero-3d.css?v=2">
+<link rel="stylesheet" href="/products/sky-light/sky.css?v=2">
 <link rel="stylesheet" href="/editorial.css?v=10">
 <script src="/architecture.js?v=4" defer></script>
 <link rel="stylesheet" href="/language.css">
-<script src="/language.js?v=dammam2" defer></script>
+<script src="/language.js?v=shutters2" defer></script>
 <script defer src="/analytics.js"></script>
+<script type="module" src="./viewer.js"></script>
+<style>
+.door-photos {width:min(94vw,760px,calc((94dvh - 64px)*4/3))}
+.door-photos:has(img[src$="exterior.webp"]) {width:min(94vw,600px,calc((94dvh - 64px)*3/4))}
+.door-photos img {height:auto;width:100%}
+.door-photos footer {display:none}
+#models{scroll-margin-top:135px}
+.sky-study .scene-controls{padding:12px 0 0;gap:6px}
+@container (max-width:455px){
+  .sky-study .scene-controls{display:grid;grid-template-columns:repeat(3,1fr)}
+  .sky-study .scene-controls button{padding:6px 3px;min-height:44px}
+}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -41,8 +58,63 @@
 <a href="/projects/">Projects</a><a class="nav-contact" href="/contact/">Contact Us <span class="arrow" aria-hidden="true">&#8599;</span></a>
 </nav></div></header>
 <main id="main">
- <div class="wrap category-showcase"><section class="page-intro"><span class="crumb"><a href="/products/">Products</a> / Rollup Shutters</span><span class="eyebrow">Product system / 07</span><h1>Rollup Shutters</h1><p class="lead">Shutter solutions for retail, storage and service spaces.</p></section><span class="product-art"><img src="/assets/studies/rollup-shutters.svg" width="400" height="300" loading="lazy" alt="Illustrative rollup shutters concept, not a technical specification"></span></div>
- <section class="wrap section process"><h2>Project questions</h2>
+ <section class="wrap page-intro"><span class="crumb"><a href="/products/">Products</a> / Rollup Shutters</span><span class="eyebrow">Product system / 07</span><h1>Rollup Shutters</h1><p class="lead">Shutter solutions for retail, storage and service spaces.</p></section>
+<div class="wrap sky-catalogue" id="models">
+<article class="sky-study" aria-labelledby="exterior">
+    <div class="sky-title"><div class="product-heading"><h2 id="exterior">Tall shutter</h2><button class="view-photos" data-count="1" aria-haspopup="dialog">View Photos</button></div></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="shutters/exterior" aria-label="Tall shutter. Drag to rotate.">
+        <img class="scene-fallback" src="./exterior.webp" alt="Tall shutter" loading="lazy">
+      </div>
+      </div>
+    <div class="scene-controls">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-18" disabled></label>
+        <button data-control="toggle" aria-pressed="false" disabled>Open shutter</button>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+    </div>
+    <div class="sky-options">
+      <label>Panel finish<select data-control="panel" disabled><option>Champagne</option><option>Silver</option><option>Graphite</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option selected>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+<article class="sky-study" aria-labelledby="window">
+    <div class="sky-title"><div class="product-heading"><h2 id="window">Window shutter</h2><button class="view-photos" data-count="1" aria-haspopup="dialog">View Photos</button></div></div>
+    <div class="sky-view">
+      <div class="scene-viewport" data-product="shutters/window" aria-label="Window shutter. Drag to rotate.">
+        <img class="scene-fallback" src="./window.webp" alt="Window shutter" loading="lazy">
+      </div>
+      </div>
+    <div class="scene-controls">
+        <label>Rotate <input data-control="orbit" type="range" min="-180" max="180" value="-18" disabled></label>
+        <button data-control="toggle" aria-pressed="false" disabled>Open shutter</button>
+        <button data-control="zoom" disabled>Zoom in</button>
+        <button data-control="reset" disabled>Reset view</button>
+    </div>
+    <div class="sky-options">
+      <label>Panel finish<select data-control="panel" disabled><option>Champagne</option><option>Silver</option><option>Graphite</option></select></label>
+      <label>Metal finish<select data-control="finish" disabled><option>Silver</option><option>Graphite</option><option selected>Black</option></select></label>
+      <p role="status">Loading model…</p>
+      <div class="door-actions">
+        <a href="/contact/">Enquire about this design &#8599;</a>
+      </div>
+    </div>
+  </article>
+</div>
+<dialog class="door-photos" aria-labelledby="photo-title">
+  <header><h2 id="photo-title"></h2><button aria-label="Close photos" autofocus>×</button></header>
+  <img alt="">
+  <footer>
+    <button aria-label="Previous photo">←</button>
+    <span aria-live="polite"></span>
+    <button aria-label="Next photo">→</button>
+  </footer>
+</dialog>
+<section class="wrap section process"><h2>Project questions</h2>
 <div>
   <details><summary><span>01</span>Where can a roll-up shutter be used?</summary><p>Typical openings include shopfronts, storage areas and service entrances. A rolling curtain coils above the opening, so the space above the lintel matters.</p></details>
   <details><summary><span>02</span>What should I include for a shopfront shutter?</summary><p>Send the clear width and height of each opening. Include a photo showing the signboard, side columns and space above the entrance for the shutter housing.</p></details>

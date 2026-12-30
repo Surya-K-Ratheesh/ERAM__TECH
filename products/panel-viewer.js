@@ -113,9 +113,10 @@ async function start(card,build) {
     get('zoom').textContent=zoom?'Zoom out':'Zoom in';
     finish.color.setHex([0xc8cacc,0x414751,0x131619][get('finish').selectedIndex]);
     const index=get('panel').selectedIndex;
-    panels.color.setHex([0x995538,0xdba16b,0x363e48][index]);
-    panels.map=index===2?null:grain;
-    panels.metalness=index===2 ? .45 : .08;
+    const metallic = model.metalPalette || index===2;
+    panels.color.setHex((model.metalPalette ?? [0x995538,0xdba16b,0x363e48])[index]);
+    panels.map=metallic?null:grain;
+    panels.metalness=metallic ? .45 : .08;
     panels.needsUpdate=true;
     draw();
   }
