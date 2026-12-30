@@ -1,5 +1,7 @@
 (() => {
   const arabic = {
+    "Dammam Workshop": "ورشة الدمام",
+    "Dammam workshop": "ورشة الدمام",
     "Send project details to our Dammam workshop": "أرسل تفاصيل المشروع إلى ورشتنا في الدمام",
     "What should I send for a window replacement quote?": "ما المطلوب لتسعير استبدال النوافذ؟",
     "Number each window and list its approximate width and height. Include a photo of the existing frame and indicate which panels need to open.": "رقّم كل نافذة وسجّل عرضها وارتفاعها التقريبيين. أرفق صورة للإطار الحالي وحدّد الأجزاء المطلوب فتحها.",
@@ -560,7 +562,7 @@
       if (!node.parentElement || node.parentElement.closest('script, style, .language-switch, textarea')) return;
       const value = node.data;
       if (!/[a-z]| of /i.test(value) && !originals.has(node)) return;
-      const next = root.lang === 'ar' ? translate(value) : originals.get(node);
+      const next = root.lang === 'ar' ? (node.parentElement.dataset.localAr || translate(value)) : originals.get(node);
       if (next && next !== value) {
         if (root.lang === 'ar') originals.set(node, value);
         node.data = next;

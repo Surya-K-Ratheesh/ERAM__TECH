@@ -21,7 +21,7 @@ function publish(dir = '.') {
     const file = path.posix.join(dir, entry.name);
     if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
     if (entry.isDirectory()) {
-      if (/^(about|assets|contact|privacy|products|projects|terms|thank-you)(\/|$)/.test(file)) publish(file);
+      if (/^(aluminum-company-dammam|about|assets|contact|privacy|products|projects|terms|thank-you)(\/|$)/.test(file)) publish(file);
       continue;
     }
     if (!entry.isFile() || sensitive.test(file)) continue;

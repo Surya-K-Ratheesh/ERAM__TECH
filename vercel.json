@@ -1,6 +1,8 @@
 {
   "trailingSlash": true,
   "rewrites": [
+    {"source":"/aluminum-company-dammam/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/aluminum-company-dammam/ar.html"},
+    {"source":"/aluminum-company-dammam/","destination":"/aluminum-company-dammam/en.html"},
     {"source":"/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/ar.html"},
     {"source":"/about/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/about/ar.html"},
     {"source":"/contact/","has":[{"type":"query","key":"lang","value":"ar"}],"destination":"/contact/ar.html"},

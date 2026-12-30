@@ -1,0 +1,23 @@
+.local-page {padding-block:clamp(36px,5vw,82px)}
+.local-intro,.local-questions {display:grid;grid-template-columns: 5fr 6fr;gap:5vw;align-items:center}
+.local-page h1 {font-size:clamp(43px,5.2vw,84px);line-height:1.03;letter-spacing:-.055em;text-wrap:balance}
+.local-page h2 {font-size:clamp(32px,3.6vw,58px);line-height:1.12;letter-spacing:-.04em}
+.local-page h3,.local-page summary {font-size:clamp(19px,1.55vw,25px);font-weight:600;line-height:1.35}
+.local-page p {color:var(--muted);font-size:17px;line-height:1.7;margin-top:18px}
+.local-intro img {width:100%;border-radius:var(--radius)}
+.local-block {border-top:1px solid var(--line);margin-top:clamp(45px,6vw,96px);padding-top:clamp(38px,5vw,75px)}
+.local-actions {display:flex;align-items:center;gap:20px 28px;flex-wrap:wrap;margin-top:28px}
+.local-grid {display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:32px}
+.local-grid img {aspect-ratio:5/4;object-fit:cover;width:100%;border-radius:18px;margin-bottom:18px}
+.local-grid p {margin-top:9px;font-size:16px}
+.local-grid a:hover h3 {color:var(--blue)}
+.local-questions {align-items:start}
+.local-page details {padding:20px 0;border-bottom:1px solid var(--line)}
+.local-page details:first-child {padding-top:0}
+.local-page summary {cursor:pointer}
+[dir=rtl] .local-page :is(h1,h2,h3,summary) {line-height:1.4;letter-spacing:normal}
+@media(max-width:850px){
+.local-intro,.local-grid,.local-questions {grid-template-columns:1fr;gap:32px}
+.local-page h1 {font-size:clamp(40px,9vw,60px)}
+.local-actions {gap:18px;font-size:14px}
+}
