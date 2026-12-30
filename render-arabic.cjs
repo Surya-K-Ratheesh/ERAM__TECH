@@ -34,7 +34,6 @@ module.exports = function renderArabic(dir) {
     }
     dom.window.eval(script);
     doc.querySelector('.language-switch').remove();
-    doc.querySelector('script[src^="/language.js"]').src = '/language.js?v=arabic1';
     for (const [el,fields] of values) {
       for (const [key,original] of Object.entries(fields)) {
         const current = /^\d+$/.test(key) ? el.childNodes[key]?.data : el.getAttribute(key);

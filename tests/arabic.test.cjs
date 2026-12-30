@@ -27,6 +27,24 @@ test('Arabic HTML and in-place language switching match the original pages',()=>
     for(const lang of ['ar','en','ar']){
       assert.equal(ar.document.documentElement.lang,lang);
       assert.equal(ar.document.title,original.document.title);
+      const doc = ar.document;
+      const page = JSON.parse(doc.querySelector('script[type="application/ld+json"]').textContent)['@graph'][0];
+      const suffix = lang === 'ar' ? '?lang=ar' : '';
+      assert.equal(doc.querySelector('link[hreflang="x-default"]').href, base);
+      if (route.source !== '/') {
+        const trail = page.breadcrumb.itemListElement;
+        assert.equal(trail.at(-1).item,base+suffix);
+        for(const crumb of trail) {
+          assert.equal(new URL(crumb.item).search,suffix);
+          assert.equal(/[\u0600-\u06ff]/.test(crumb.name),lang==='ar');
+        }
+      }
+      if (page.mainEntity?.['@type']==='Service') {
+        assert.equal(page.mainEntity.description,doc.querySelector('meta[name="description"]').content);
+        const link=doc.querySelector('details a[href^="/contact/"]');
+        assert.equal(link.getAttribute('href'),'/contact/'+suffix);
+        assert.equal(/[\u0600-\u06ff]/.test(link.textContent),lang==='ar');
+      }
       assert.equal(ar.document.body.innerHTML,original.document.body.innerHTML);
       for(const w of [ar,original]) w.document.querySelector('.language-switch').click();
     }

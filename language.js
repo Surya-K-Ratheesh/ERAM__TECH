@@ -1,5 +1,28 @@
 (() => {
   const arabic = {
+    "Send project details to our Dammam workshop": "أرسل تفاصيل المشروع إلى ورشتنا في الدمام",
+    "What should I send for a window replacement quote?": "ما المطلوب لتسعير استبدال النوافذ؟",
+    "Number each window and list its approximate width and height. Include a photo of the existing frame and indicate which panels need to open.": "رقّم كل نافذة وسجّل عرضها وارتفاعها التقريبيين. أرفق صورة للإطار الحالي وحدّد الأجزاء المطلوب فتحها.",
+    "How do I plan space for a pivot door?": "كيف أحدد المساحة اللازمة للباب المحوري؟",
+    "Mark the pivot position on your plan and check both sides of the opening for steps, furniture and nearby walls. The short end of the panel also needs room to turn.": "حدّد موضع المحور على المخطط وبيّن الدرج والأثاث والجدران على جانبي الفتحة، فالطرف القصير من الباب يحتاج أيضاً إلى مساحة للدوران.",
+    "How should I show corners and openings in a facade drawing?": "كيف أوضّح الزوايا والفتحات في رسم الواجهة؟",
+    "Label each elevation and mark the positions of windows, doors and corners. Show where you want the cladding to wrap around the edges.": "سمّ كل واجهة وحدّد النوافذ والأبواب والزوايا عليها، ووضّح مواضع امتداد الكسوة حول الحواف.",
+    "What measurements help with a balcony railing quote?": "ما القياسات اللازمة لتسعير درابزين الشرفة؟",
+    "List each straight section separately and mark any corners or curves. Include a photo of the floor edge and the points where the railing meets a wall.": "سجّل طول كل جزء مستقيم على حدة وحدّد الزوايا والمنحنيات. أرفق صورة لحافة الأرضية ونقاط التقاء الدرابزين بالجدار.",
+    "How can I show where daylight is needed?": "كيف أحدد موضع الإضاءة الطبيعية المطلوبة؟",
+    "Mark the room and the proposed roof opening on a plan. Include an interior photo showing nearby walls or beams that could block the light.": "حدّد الغرفة ومكان فتحة السقف المقترحة على المخطط، وأرفق صورة داخلية للجدران أو الكمرات التي قد تحجب الضوء.",
+    "How should I describe a two-car garage?": "كيف أصف كراجاً لسيارتين؟",
+    "Indicate whether the cars share one opening or use separate doors. Include the width of any centre pillar and a photo of the ceiling above each opening.": "وضّح إن كانت السيارتان تستخدمان فتحة واحدة أو بابين منفصلين. أرفق عرض العمود الأوسط إن وجد وصورة للسقف فوق كل فتحة.",
+    "What if a shop sign sits above the shutter opening?": "ماذا لو كانت لوحة المحل فوق فتحة الشتر؟",
+    "Include the sign in a front photo and measure the gap between the sign and the opening. This helps the team assess space for the shutter housing.": "أظهر اللوحة في صورة أمامية وقِس المسافة بينها وبين الفتحة لمساعدة الفريق على تقييم المساحة المتاحة لصندوق الشتر.",
+    "Explore seven product ranges from our Dammam workshop, from aluminum doors and windows to glass skylights and handrails.": "استكشف سبع فئات من منتجات ورشتنا في الدمام، من أبواب ونوافذ الألمنيوم إلى المناور الزجاجية والدرابزين.",
+    "Eram Tech Aluminum Solutions operates an aluminum fabrication workshop in Dammam, Saudi Arabia. We supply and install aluminum, glass and stainless steel for multistory buildings, villas and showrooms.": "تدير إرم التقنية لحلول الألمنيوم ورشة لتصنيع الألمنيوم في الدمام بالسعودية. نورّد ونركّب الألمنيوم والزجاج والستانلس ستيل للمباني متعددة الطوابق والفلل وصالات العرض.",
+    "Our workshop technicians cut and assemble the profiles, and site supervisors coordinate installation.": "يتولى فنيو الورشة قص القطاعات وتجميعها، وينسّق مشرفو الموقع أعمال التركيب.",
+    "For a project estimate, send the location, approximate dimensions and a photo or drawing of the opening.": "لطلب عرض سعر مبدئي، أرسل موقع المشروع والمقاسات التقريبية وصورة أو رسماً للفتحة.",
+    "We supply and install aluminum frames, glass skylights, facade cladding and stainless steel handrails.": "نورّد ونركّب إطارات الألمنيوم والمناور الزجاجية وكسوات الواجهات ودرابزين الستانلس ستيل.",
+    "Eram Tech Aluminum Solutions is an aluminum fabrication company based in Dammam, Saudi Arabia.": "إرم التقنية لحلول الألمنيوم شركة متخصصة في تصنيع الألمنيوم، مقرها الدمام في المملكة العربية السعودية.",
+    "At our Dammam workshop, Eram Tech fabricates aluminum doors and windows to fit each opening. Our team installs them in villas, showrooms and multistory buildings across Saudi Arabia.": "في ورشتنا بالدمام، نصنّع في إرم التقنية أبواب ونوافذ الألمنيوم حسب مقاسات كل فتحة، ويتولى فريقنا تركيبها في الفلل وصالات العرض والمباني متعددة الطوابق في أنحاء السعودية.",
+    "Dammam, Eastern Province": "الدمام، المنطقة الشرقية",
     "Open garage door": "فتح باب الكراج",
     "Close garage door": "إغلاق باب الكراج",
     "Wood-look swing gate": "بوابة مفصلية بتشطيب خشبي",
@@ -610,6 +633,12 @@
       page.name = document.title;
       page.alternateName = rtl ? englishTitle : title.dataset.ar;
       page.description = description.content;
+      const trail = page.breadcrumb?.itemListElement;
+      trail?.forEach((crumb, i) => {
+        crumb.item = crumb.item.split('?')[0] + (rtl ? '?lang=ar' : '');
+        crumb.name = i === trail.length - 1 ? page.name.split(' | ')[0]
+          : i === 0 ? (rtl ? 'الرئيسية' : 'Home') : (rtl ? 'المنتجات' : 'Products');
+      });
       const service = page.mainEntity;
       if (service?.['@type'] === 'Service') {
         const isArabic = /[\u0600-\u06ff]/.test(service.name);
@@ -617,6 +646,7 @@
           [service.name, service.alternateName] = [service.alternateName, service.name];
         }
         service.serviceType = service.name;
+        service.description = description.content;
         service.url = page.url;
       }
       schema.textContent = JSON.stringify(data);
