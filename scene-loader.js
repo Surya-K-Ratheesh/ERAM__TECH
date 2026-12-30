@@ -1,6 +1,11 @@
 (() => {
   // Decide before first paint so the landing page doesn't flash behind the mark.
   const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  // Only same-origin page switches need the navbar ready before first paint.
+  const previous = window.navigation?.activation?.from?.url || document.referrer;
+  if (reload || !previous.startsWith(location.origin + '/')) {
+    document.querySelector('script[src^="/architecture.js"][blocking]')?.removeAttribute('blocking');
+  }
   const replay = reload || new URLSearchParams(location.search).get('preview') === 'logo';
   if (document.currentScript?.hasAttribute('data-welcome') && (reload || !location.hash) && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
     try {
