@@ -1,5 +1,5 @@
 import {mountStudies} from '../panel-viewer.js';
-import {shutter} from './models.mjs';
+import {shutter} from './models.js';
 
 mountStudies(({T,scene,kind,panels,finish,card,draw})=>{
   const wide=kind==='window';
