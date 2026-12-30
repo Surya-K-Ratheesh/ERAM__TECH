@@ -3,6 +3,13 @@
   background:radial-gradient(ellipse at 50% 48%,#fff 12%,#faf9f6 55%,#e9edf2);pointer-events:none;
 }
 .logo-opening .site-header .brand img{opacity:0}
+/* Continue the villa sky behind the navigation without moving the hero. */
+body:has(.home-intro) {--sky-edge:#e3eef9}
+body:has(.home-intro) .site-header:not(.is-scrolled) {background-color:var(--sky-edge)}
+.brand-stage .skyline::before {
+  content:"";position:absolute;inset:0 0 auto;height:7%;z-index:1;
+  background:linear-gradient(var(--sky-edge),transparent);
+}
 .logo-opening .opening-mark{
   position:fixed;inset:0 auto auto 0;z-index:2147483647;pointer-events:none;
   width:min(74vw,440px,110svh);aspect-ratio:578/174;transform-origin:0 0;

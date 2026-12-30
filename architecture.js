@@ -1,4 +1,93 @@
 (() => {
+  const nav = document.querySelector('#primary-nav');
+  if (nav) {
+    const links = [...nav.querySelectorAll('a:not(.nav-contact)')];
+    const current = links.find(link => link.matches('[aria-current="page"],.active'));
+    const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+    let selected = current, hovered;
+    function shadow(link) {
+      hovered = link;
+      nav.classList.toggle('shadow-visible', !!link && link !== selected);
+      if (!link) return;
+      nav.style.setProperty('--shadow-x', link.offsetLeft + 'px');
+      nav.style.setProperty('--shadow-w', link.offsetWidth + 'px');
+      nav.style.setProperty('--shadow-y', link.offsetTop + 'px');
+      nav.style.setProperty('--shadow-h', link.offsetHeight + 'px');
+    }
+    function place(link, glide = true) {
+      nav.classList.toggle('glide', glide && motion.matches);
+      nav.classList.toggle('pill-visible', !!link);
+      if (!link) return;
+      nav.style.setProperty('--pill-x', link.offsetLeft + 'px');
+      nav.style.setProperty('--pill-y', link.offsetTop + 'px');
+      nav.style.setProperty('--pill-w', link.offsetWidth + 'px');
+      nav.style.setProperty('--pill-h', link.offsetHeight + 'px');
+    }
+    nav.classList.add('pill-nav');
+    place(current, false);
+    // A quick tap can navigate before the glide finishes. Continue from
+    // the last visible position without holding up the browser's navigation.
+    let pending;
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('eram-nav'));
+      sessionStorage.removeItem('eram-nav');
+      if (current && saved?.path === current.pathname && motion.matches &&
+          saved.viewport === innerWidth && Date.now() - saved.time < 3000) {
+        pending = saved;
+      }
+    } catch { /* Storage is optional. */ }
+    const size = new ResizeObserver(() => {
+      place(selected, false);
+      shadow(hovered);
+      if (!pending) return;
+      const start = pending;
+      pending = null;
+      if (Math.abs(start.x-current.offsetLeft)<2) return;
+      nav.style.setProperty('--pill-x',start.x+'px');
+      nav.style.setProperty('--pill-w',start.width+'px');
+      requestAnimationFrame(() => place(selected));
+    });
+    for (const link of links) {
+      size.observe(link);
+      link.addEventListener('pointerenter', event => {
+        if (event.pointerType === 'touch') return;
+        shadow(link);
+      });
+      link.addEventListener('click', event => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        selected = link;
+        shadow(null);
+        place(link);
+        if (!motion.matches) return;
+        try {
+          const pill = getComputedStyle(nav,'::before');
+          sessionStorage.setItem('eram-nav',JSON.stringify({
+            path:link.pathname, time:Date.now(), viewport:innerWidth,
+            x:new DOMMatrix(pill.transform).m41, width:parseFloat(pill.width)
+          }));
+        } catch { /* Native links work without storage. */ }
+      });
+    }
+    const leave = () => shadow(null);
+    nav.addEventListener('pointerleave', leave);
+    nav.addEventListener('pointercancel', leave);
+    nav.querySelector('.nav-contact')?.addEventListener('pointerenter', leave);
+    size.observe(nav);
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) {
+        selected = current;
+        leave();
+        place(current, false);
+      }
+    });
+  }
+  const header = document.querySelector('.site-header');
+  if (header) {
+    const syncHeader = () => header.classList.toggle('is-scrolled', window.scrollY > 12);
+    syncHeader();
+    window.addEventListener('scroll', syncHeader, {passive: true});
+    window.addEventListener('pageshow', syncHeader);
+  }
   const chat = document.createElement('a');
   chat.className = 'whatsapp-chat';
   chat.href = 'https://wa.me/966542318339';
