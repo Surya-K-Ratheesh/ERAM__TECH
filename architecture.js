@@ -1,6 +1,21 @@
 (() => {
   const nav = document.querySelector('#primary-nav');
   if (nav) {
+    // Follow the physical tab order, including jumps and history restores.
+    window.addEventListener('pagereveal', event => {
+      const previous = window.navigation?.activation?.from?.url || document.referrer;
+      if (!event.viewTransition || !previous) return;
+      const from = new URL(previous);
+      if (from.origin !== location.origin) return;
+      const tabs = [...nav.querySelectorAll('a')];
+      const tabFor = path => tabs.find(tab => tab.pathname === path ||
+        (tab.pathname !== '/' && path.startsWith(tab.pathname)));
+      const source = tabFor(from.pathname);
+      const target = tabFor(location.pathname);
+      if (source && target && target.offsetLeft < source.offsetLeft) {
+        event.viewTransition.types.add('from-left');
+      }
+    });
     const links = [...nav.querySelectorAll('a:not(.nav-contact)')];
     const current = links.find(link => link.matches('[aria-current="page"],.active'));
     const motion = matchMedia('(prefers-reduced-motion: no-preference)');

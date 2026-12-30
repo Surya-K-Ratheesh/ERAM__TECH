@@ -90,6 +90,38 @@ body .site-header.is-scrolled {
   opacity:0;
 }
 .site-header .pill-nav.pill-visible::before {opacity:1}
+
+/* Keep the controls still while the next page slides into view beneath them. */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+  .site-header {view-transition-name:site-header}
+  .whatsapp-chat {view-transition-name:chat}
+  ::view-transition-group(site-header),
+  ::view-transition-group(chat) {z-index:1;animation-duration:.38s}
+  ::view-transition-old(site-header),
+  ::view-transition-old(chat) {display:none}
+  ::view-transition-new(site-header),
+  ::view-transition-new(chat) {animation:none;mix-blend-mode:normal}
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    mix-blend-mode:normal;
+    animation:page-retreat .46s cubic-bezier(.28,.06,.12,1) both;
+  }
+  ::view-transition-new(root) {animation-name:page-reveal}
+  :root:active-view-transition-type(from-left)::view-transition-new(root) {animation-name:page-reveal-left}
+  :root:active-view-transition-type(from-left)::view-transition-old(root) {--retreat:3vw}
+  @keyframes page-retreat {
+    to {transform:translateX(var(--retreat,-3vw))}
+  }
+  @keyframes page-reveal {
+    from {clip-path:inset(0 0 0 100%);transform:translateX(4vw)}
+    to {clip-path:inset(0);transform:none}
+  }
+  @keyframes page-reveal-left {
+    from {clip-path:inset(0 100% 0 0);transform:translateX(-4vw)}
+    to {clip-path:inset(0);transform:none}
+  }
+}
 .site-header .pill-nav::after {
   content:"";position:absolute;left:0;top:0;z-index:-2;pointer-events:none;
   width:var(--shadow-w);height:var(--shadow-h);border-radius:999px;
