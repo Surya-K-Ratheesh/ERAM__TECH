@@ -6,6 +6,7 @@ const sensitive = /(^|\/)(?:\.env(?:\..*)?|\.npmrc|\.netrc|\.aws|\.ssh|id_(?:rsa
 const secrets = [
   /-----BEGIN (?:[A-Z0-9 ]+ )?PRIVATE KEY-----/,
   /(?:AKIA|ASIA)[A-Z0-9]{16}|AIza[\w-]{35}|gh[pousr]_\w{30,}|github_pat_\w{24,}|sk-[\w-]{20,}|(?:sk|rk)_(?:live|test)_\w+|xox[baprs]-[\w-]+/,
+  /\bre_[A-Za-z0-9]{6,}_[A-Za-z0-9]{12,}/,
   /eyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]+|[\w+]+:\/\/[^/\s:@]+:[^/\s@]+@/,
   /(?:api[_-]?key|password|passwd|secret|token|access[_-]?key|private[_-]?key|database_url)["']?\s*[:=]\s*["']?[\w+/=-]{8,}|bearer\s+[\w.-]{16,}/i
 ];
@@ -63,7 +64,8 @@ function dates() {
   });
   fs.writeFileSync('sitemap.xml', sitemap);
 }
-switch (process.argv[2]) {
+switch (require.main === module ? process.argv[2] : 'module') {
+  case 'module': module.exports = {check}; break;
   case 'staged':
     for (const file of git('diff','--cached','--name-only','--diff-filter=ACMRT','-z').toString().split('\0').filter(Boolean)) {
       check(file, git('show', ':' + file));

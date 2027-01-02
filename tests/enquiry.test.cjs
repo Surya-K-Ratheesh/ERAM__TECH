@@ -37,7 +37,8 @@ test('enquiries with mocked delivery',async t=>{
   const png=await sharp({create:{width:32,height:24,channels:3,background:'white'}}).png().withMetadata().toBuffer();
   const jpeg=await sharp(png).jpeg().toBuffer();
   for(const change of [f=>f.set('interest','unknown'),f=>f.append('email','duplicate'),f=>f.set('to','other'),
-    f=>f.set('name','line\nbreak'),f=>f.set('_honey','bot'),f=>f.set('message',' '.repeat(20)),f=>f.set('email','invalid')]){
+    f=>f.set('name','line\nbreak'),f=>f.set('_honey','bot'),f=>f.set('message',' '.repeat(20)),f=>f.set('email','invalid'),
+    f=>f.set('name','Visit https://example.org'),f=>f.set('name','abc\u202Egnp'),f=>f.set('role','admin'),f=>f.set('price','1')]){
     assert.equal((await submit(change)).statusCode,400);
   }
   assert.equal((await submit(undefined,{origin:'https://example.org'})).statusCode,403);
@@ -45,6 +46,8 @@ test('enquiries with mocked delivery',async t=>{
   assert.equal((await submit(photo(jpeg))).statusCode,415);
   assert.equal((await submit(photo(Buffer.alloc(4200001)))).statusCode,413);
   assert.equal((await submit(f=>{for(let i=0;i<11;i++)photo(png)(f)})).statusCode,413);
+  for(const fake of ['<?php echo 1;','<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>','MZ program'])
+    assert.equal((await submit(photo(Buffer.from(fake)))).statusCode,415);
   assert.equal(sent.length,0);
   const result=await submit(f=>{
     f.set('name','محمد'); f.set('message','طلب عرض سعر');
@@ -57,7 +60,11 @@ test('enquiries with mocked delivery',async t=>{
   assert.equal(sent[0].attachments.length,2);
   assert.equal((await sharp(Buffer.from(sent[0].attachments[0].content,'base64')).metadata()).exif,undefined);
   for(let i=0;i<7;i++)assert.equal((await submit(f=>f.set('_honey','bot'),{'x-real-ip':'same'})).statusCode,i===6?429:400);
+  // The same visitor cannot keep sending: 20 a day, whatever the pace.
+  const real=Date.now; let clock=real(); t.mock.method(Date,'now',()=>clock);
+  for(let i=0;i<21;i++){clock+=61000;assert.equal((await submit(f=>f.set('message','Project '+i),{'x-real-ip':'daily'})).statusCode,i===20?429:200);}
+  assert.equal(sent.length,21);
   delete process.env.ENQUIRY_TO;
   assert.equal((await submit()).statusCode,503);
-  assert.equal(sent.length,1);
+  assert.equal(sent.length,21);
 });

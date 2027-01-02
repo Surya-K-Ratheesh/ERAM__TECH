@@ -1,22 +1,25 @@
 const { createHash } = require('node:crypto');
 const attempts = new Map();
+const senders = new Map();
+let working = 0;
 const limit = 4200000;
 const site = 'https://www.eramtechksa.com';
 const topics = new Set(['General project enquiry','Windows','Doors','Cladding','Hand Rails','Sky Light','Garage Doors','Rollup Shutters']);
 const fields = new Set(['name','email','interest','message','_honey']);
 
-async function cleanPhoto(file) {
+// Photos are opened for real here: the name and type a visitor claims are never trusted.
+async function cleanPhoto(file, room) {
   const sharp = require('sharp');
   const format = file.type === 'image/png' ? 'png' : 'jpeg';
   const image = sharp(Buffer.from(await file.arrayBuffer()), {
     limitInputPixels: 64000000, failOn:'warning'
   });
   const meta = await image.metadata();
-  if (meta.format !== format || (meta.pages || 1) !== 1) throw Error('Invalid photo');
+  if (meta.format !== format || (meta.pages || 1) !== 1 || meta.width * meta.height > room) throw Error('Invalid photo');
   // Rebuild pixels without EXIF location, original filenames or trailing data.
   const clean = image.autoOrient().resize({width:4096,height:4096,fit:'inside',withoutEnlargement:true});
   const data = await (format === 'png' ? clean.png() : clean.jpeg({quality:92})).toBuffer();
-  return data;
+  return {data, pixels:meta.width * meta.height};
 }
 
 module.exports = async function enquiry(req, res) {
@@ -41,6 +44,13 @@ module.exports = async function enquiry(req, res) {
     return fail(429);
   }
   attempts.set(ip, entry);
+  // Nobody needs more than 20 enquiries in a day.
+  for (const [key, day] of senders) if (day.until <= now) senders.delete(key);
+  const day = senders.get(ip) || {count:0, until:now + 86400000};
+  if (day.count >= 20 || senders.size >= 20000) {
+    res.setHeader('Retry-After','3600');
+    return fail(429);
+  }
 
   let form;
   try {
@@ -68,7 +78,9 @@ module.exports = async function enquiry(req, res) {
     }
     if (!fields.has(key) || seen.has(key) || typeof item !== 'string' ||
         /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(item) ||
-        (key !== 'message' && /[\r\n]/.test(item))) return fail(400);
+        (key !== 'message' && /[\r\n]/.test(item)) ||
+        // Characters that reverse text can disguise an address; a name is never a link.
+        /[\u202a-\u202e\u2066-\u2069]/.test(item) || (key === 'name' && /:\/\/|www\./i.test(item))) return fail(400);
     seen.add(key);
   }
   const value = key => form.get(key)?.trim() || '';
@@ -77,20 +89,30 @@ module.exports = async function enquiry(req, res) {
       email.length > 254 || !/^[^\s@<>,;"]+@[^\s@<>,;"]+\.[^\s@<>,;"]+$/.test(email) ||
       !topics.has(interest)) return fail(400);
   const attachments = [];
-  let outputSize = 0;
-  for (const file of photos) {
-    let bytes;
-    try { bytes = await cleanPhoto(file); } catch { return fail(415); }
-    outputSize += bytes.length;
-    if (outputSize > 20000000) return fail(413);
-    const png = file.type === 'image/png';
-    attachments.push({filename:'project-'+(attachments.length+1)+(png?'.png':'.jpg'),content:bytes.toString('base64')});
+  let outputSize = 0, room = 200000000;
+  // Opening photos is the heavy part, so only a few enquiries may do it at once.
+  if (photos.length && working >= 3) {
+    res.setHeader('Retry-After','30');
+    return fail(429);
   }
+  if (photos.length) working++;
+  try {
+    for (const file of photos) {
+      let bytes;
+      try { const photo = await cleanPhoto(file, room); bytes = photo.data; room -= photo.pixels; } catch { return fail(415); }
+      outputSize += bytes.length;
+      if (outputSize > 20000000) return fail(413);
+      const png = file.type === 'image/png';
+      attachments.push({filename:'project-'+(attachments.length+1)+(png?'.png':'.jpg'),content:bytes.toString('base64')});
+    }
+  } finally { if (photos.length) working--; }
   const payload = {
     from:'Eram Tech Website <enquiries@eramtechksa.com>',
     to:[process.env.ENQUIRY_TO], reply_to:email, subject:'Eram Tech | Website enquiry',
-    text:['Name: '+name,'Email: '+email,'Interest: '+interest,'',message].join('\n'), attachments
+    text:['Name: '+name,'Email: '+email,'Interest: '+interest,'',message,'','Sent from the website form. The sender is not verified: open links with care.'].join('\n'), attachments
   };
+  day.count++;
+  senders.set(ip, day);
   const hash = createHash('sha256').update(JSON.stringify(payload)).digest('hex');
   try {
     const response = await fetch('https://api.resend.com/emails',{

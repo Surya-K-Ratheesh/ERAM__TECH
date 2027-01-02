@@ -2,7 +2,7 @@
   "name": "eram-tech",
   "private": true,
   "scripts": {
-    "test": "node --test tests/enquiry.test.cjs tests/arabic.test.cjs tests/scenes.test.cjs"
+    "test": "node --test tests/security.test.cjs tests/enquiry.test.cjs tests/arabic.test.cjs tests/scenes.test.cjs"
   },
   "dependencies": {
     "esbuild": "0.28.2",
