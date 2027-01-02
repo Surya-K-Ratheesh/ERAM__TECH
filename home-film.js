@@ -67,6 +67,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       const gl = this.gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false });
       if (!gl) throw Error('No WebGL');
       this.canvas = canvas;
+      const info = gl.getExtension('WEBGL_debug_renderer_info'); this.slow = !!info && /swiftshader|llvmpipe|software|basic render/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL));
       // Preparing the programs takes a phone a moment. It happens in the background; ready() tells when it is over.
       this.later = gl.getExtension('KHR_parallel_shader_compile');
       const build = source => { const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, source]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'corner'); gl.linkProgram(p); return p; };
@@ -146,19 +147,27 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   let open = !window.eramArrived || performance.getEntriesByType('navigation')[0]?.type !== 'navigate';
   if (!open) window.eramArrived.then(() => { open = true; wake(); });
 
+  // Until the first touch, scroll or key, the films prepare themselves slowly in the background, so that opening the page
+  // never loads the processor. From then on everything runs at full speed.
+  let used = scrollY > 4, use; const inUse = new Promise(done => { use = () => { used = true; done(); }; if (used) done(); });
+  for (const e of ['touchstart', 'pointerdown', 'wheel', 'keydown', 'scroll']) addEventListener(e, () => { if (!used) { use(); wake(); } }, { once: true, passive: true });
+  const unhurried = ms => used ? null : Promise.race([inUse, new Promise(r => setTimeout(r, ms))]);
+
   // Every device gets the most it can draw smoothly. When the refreshes of a moving scene take too long, the films draw
   // fewer pixels with a simpler sharpening, and the glass stops blurring what is behind it. It is remembered for the visit.
   let films;
   const pace = { level: 0, slow: 0, seen: 0, n: 0, rest: 0, before: 0, tries: 0, done: false };
   try { pace.level = Math.min(2, +sessionStorage.getItem('eram-pace') || 0); } catch { /* Starts at the top. */ }
-  if (!pace.level && (navigator.deviceMemory <= 3 || navigator.hardwareConcurrency <= 4 && matchMedia('(pointer:coarse)').matches)) pace.level = 1;
+  // Lighter from the start where the device says it is modest: an older phone, or a computer that draws without a graphics card.
+  // (A computer that draws without a graphics card is noticed by the first film, see prepare().)
+  if (!pace.level && (navigator.deviceMemory <= 3 || coarse && (navigator.deviceMemory <= 4 || navigator.hardwareConcurrency <= 6 && !/iPhone|iPad|Macintosh/.test(navigator.userAgent)))) pace.level = 1;
   const settleFor = () => { root.classList.toggle('lite', pace.level > 0); films?.forEach(f => f.size()); };
   function judge(dt) {
     if (pace.done || document.hidden || dt > 250) return;
     // A good half second at a time, and only twice in a row counts: the first moments of a move also decode pictures.
     pace.seen += dt; pace.n++; pace.slow += dt > 24 ? dt : 0;
     if (pace.seen < 600) return;
-    const poor = pace.slow / pace.seen > .4, mean = pace.seen / pace.n; pace.seen = pace.slow = pace.n = 0;
+    const poor = pace.slow / pace.seen > .22, mean = pace.seen / pace.n; pace.seen = pace.slow = pace.n = 0;
     if (pace.before) {
       // No quicker than before: the screen itself refreshes slowly, as in a phone's low power mode. Full quality again.
       if (++pace.tries < 2) return;
@@ -177,9 +186,12 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   const here = parts => Promise.all(parts.map(p => p ? createImageBitmap(p[0], p[1]) : null));
   const pictures = parts => worker ? new Promise((yes, no) => { waiting.set(++asked, { yes, no, parts }); worker.postMessage({ id: asked, parts }); }) : here(parts);
   if (!still) try {
-    worker = new Worker('/film-decode.js?v=1');
-    worker.onmessage = ({ data }) => { const w = waiting.get(data.id); waiting.delete(data.id); data.bitmaps ? w.yes(data.bitmaps) : here(w.parts).then(w.yes, w.no); };
-    worker.onerror = () => { worker = null; for (const w of waiting.values()) here(w.parts).then(w.yes, w.no); waiting.clear(); };
+    worker = new Worker('/film-decode.js?v=2');
+    worker.onmessage = ({ data }) => {
+      const w = waiting.get(data.id); if (data.file) { w.keep(data.i, data.file); return; }
+      waiting.delete(data.id); if (w.keep) { data.end ? w.yes() : w.no(Error('Pack')); return; }
+       data.bitmaps ? w.yes(data.bitmaps) : here(w.parts).then(w.yes, w.no); };
+    worker.onerror = () => { worker = null; for (const w of waiting.values()) w.keep ? w.no(Error('Worker')) : here(w.parts).then(w.yes, w.no); waiting.clear(); };
   } catch { worker = null; }
 
   // One scroll film: numbered frames, decoded and sent to the GPU just ahead of the scroll position.
@@ -190,7 +202,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       this.base = $('.base', el); this.front = $('.front', el);
       this.captions = $$('[data-from]', el).map(node => ({ node, a: +node.dataset.from, b: +node.dataset.to }));
       this.range = (el.dataset.mask || '2,2').split(',').map(Number);
-      this.p = 0; this.zoom = 1;
+      this.p = 0; this.zoom = 1; this.cost = 1; // what sending one picture to the GPU takes here, in milliseconds
       this.painter = null;
       this.base.addEventListener('webglcontextlost', e => { e.preventDefault(); this.lost = true; });
       this.base.addEventListener('webglcontextrestored', () => { this.lost = false; this.painter = new Painter(this.base); this.setup(); wake(); });
@@ -261,31 +273,25 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       // fast scroll always has a nearby one to show. After it comes whatever lies ahead of the place on screen.
       const starts = window.filmPacks?.[this.tall ? 'tall' : 'wide']?.[this.key] || [], left = starts.map((_, i) => i + 1);
       const read = async n => {
-        const body = (await get(`${this.key}-${n}.pack`)).body.getReader(), group = {};
-        let data = new Uint8Array(0), list = null, at = 0;
-        for (;;) {
-          const { done, value } = await body.read();
-          if (run !== this.run) { body.cancel().catch(() => {}); return; }
-          if (value) { const rest = data.length - at, more = new Uint8Array(rest + value.length); more.set(data.subarray(at)); more.set(value, rest); data = more; at = 0; }
-          if (!list && data.length >= 4) { const size = new DataView(data.buffer).getUint32(0, true); if (data.length >= 4 + size) { list = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + size))); at = 4 + size; } }
-          while (list?.length && data.length - at >= list[0][1]) {
-            const [file, size] = list.shift(), i = +file.slice(1, 4), kind = file.endsWith('_m.webp') ? 'mask' : file.endsWith('_f.webp') ? 'flow' : 'image';
-            (group[i] ??= { image: null, mask: null, flow: null })[kind] = new Blob([data.subarray(at, at + size)], { type: kind === 'image' ? 'image/avif' : 'image/webp' }); at += size;
-            if (!list.length || +list[0][0].slice(1, 4) !== i) { keep(i, group[i]); delete group[i]; }
-          }
-          if (done) { if (!list || list.length) throw Error('Cut short'); return; }
+        const pack = `${this.dir}${this.key}-${n}.pack?v=12`;
+        if (worker) return new Promise((yes, no) => { waiting.set(++asked, { yes, no, keep }); worker.postMessage({ id: asked, pack }); });
+        // Without a worker, the whole pack at once.
+        const data = await (await get(`${this.key}-${n}.pack`)).arrayBuffer(), head = new DataView(data).getUint32(0, true), group = {}; let at = 4 + head;
+        for (const [file, size] of JSON.parse(new TextDecoder().decode(new Uint8Array(data, 4, head)))) {
+          const kind = file.endsWith('_m.webp') ? 'mask' : file.endsWith('_f.webp') ? 'flow' : 'image';
+          (group[+file.slice(1, 4)] ??= { image: null, mask: null, flow: null })[kind] = new Blob([new Uint8Array(data, at, size)], { type: kind === 'image' ? 'image/avif' : 'image/webp' }); at += size;
         }
+        for (const i in group) keep(+i, group[i]);
       };
       const sure = async (n, tries = 2) => { try { await read(n); } catch { if (tries && run === this.run) { await new Promise(r => setTimeout(r, 800)); await sure(n, tries - 1); } } };
-      const next = async () => {
-        while (left.length && run === this.run) {
-          const now = this.place(this.p), to = n => { const a = starts[n - 1], b = starts[n] ?? this.count; return b < now ? (now - b) + 60 : Math.max(0, a - now); };
-          left.sort((a, b) => to(a) - to(b)); await sure(left.shift());
-        }
+      const nearest = () => {
+        const now = this.place(this.p), to = n => { const a = starts[n - 1], b = starts[n] ?? this.count; return b < now ? (now - b) + 60 : Math.max(0, a - now); };
+        left.sort((a, b) => to(a) - to(b)); return sure(left.shift());
       };
-      sure(0).then(() => Promise.all([next(), next()])).then(() => { if (run === this.run) { this.full = true; wake(); } });
+      const next = async () => { while (left.length && run === this.run) await nearest(); };
+      sure(0).then(async () => { while (!used && left.length && run === this.run) { await unhurried(600); if (!used) { await nearest(); } } return Promise.all([next(), next()]); }).then(() => { if (run === this.run) { this.full = true; wake(); } });
     }
-    prepare() { if (!this.tried) { this.tried = true; try { this.painter = new Painter(this.base); this.setup(); } catch { /* Drawn without it. */ } } }
+    prepare() { if (!this.tried) { this.tried = true; try { this.painter = new Painter(this.base); this.setup(); if (this.painter.slow && pace.level < 2) { pace.level = 2; pace.done = true; settleFor(); } } catch { /* Drawn without it. */ } } }
     rest() { return Math.round((this.key === 'a' ? 0 : 1) * (this.count - 1)); }
     // Every fourth frame also stays in memory at half size, for scrolling faster than frames can be decoded.
     async decode(i, small) {
@@ -351,15 +357,16 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       if (still) this.decode(this.rest());
       else {
         const wants = dir > 0 ? [0, 1, 2, 3, 4, 5, 6, -1, -2] : [1, 0, -1, -2, -3, -4, -5, 2, 3];
-        for (const o of wants) { if (this.busy.size > (lead ? 15 : 9)) break; const k = i + o + lead * dir; if (k >= 0 && k < this.count) this.decode(k); }
+        for (const o of wants) { if (this.busy.size > (lead ? 15 : used ? 5 : 1)) break; const k = i + o + lead * dir; if (k >= 0 && k < this.count) this.decode(k); }
         if (lead) for (const k of [i, i + 1]) if (this.busy.size < 16) this.decode(k);
         // The small ones follow, nearest first and two at a time.
-        let two = 2; for (const id of this.busy) if (typeof id === 'string') two--;
+        let two = used ? 2 : 1; if (!used && this.small.size < this.files.size / 4) { if (performance.now() < (this.pause || 0)) two = 0; else this.pause = performance.now() + 180; clearTimeout(this.again); this.again = setTimeout(wake, 200); }
+        for (const id of this.busy) if (typeof id === 'string') two--;
         for (let d = 0, c = Math.round(now / 4) * 4; two > 0 && d < this.count; d += 4) for (const k of d ? [c - d, c + d] : [c]) if (two > 0 && this.files.has(k) && !this.small.has(k) && !this.busy.has('s' + k)) { this.decode(k, true); two--; }
       }
       // At speed, more than one frame can be needed per refresh.
       const since = performance.now();
-      for (let n = 3 * Math.min(3, 1 + Math.round(Math.abs(this.v))); n-- && this.queue.length;) { this.upload(now + (lead * .5) * dir); if (performance.now() - since > 5) break; }
+      for (let n = 3 * Math.min(3, 1 + Math.round(Math.abs(this.v))); n-- && this.queue.length;) { const t = performance.now(); if (t - since + this.cost > 5 && t > since + .2) break; this.upload(now + (lead * .5) * dir); this.cost += (performance.now() - t - this.cost) * .2; }
       while (this.ready.size > (pace.level || coarse ? 14 : 24)) { const k = [...this.ready.keys()].sort((a, b) => Math.abs(b - now) - Math.abs(a - now))[0]; this.free(this.ready.get(k)); this.ready.delete(k); }
       let a = this.ready.get(i), b = this.ready.get(i + 1), flow = a?.flow, mix = u, exact = a && b;
       if (!exact) {
@@ -417,7 +424,9 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
 
   // The panes over the scenes are lenses of clear glass, like the navbar (nav.js).
   const bar = $('.site-header'), CLEAR = 'saturate(1.25) brightness(1.03)', panes = still ? [] : $$('.pane').map(el => ({ el, rim: 26, looks: [[1.2, 30, CLEAR, el]] }));
-  const bend = () => panes.forEach((p, i) => window.eramLens?.(p, 'pane' + i));
+  // Only the glass on the first screen is needed at once; the rest is made when the browser has nothing else to do.
+  const later = window.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 2500 }) : f => setTimeout(f, 200);
+  const bend = () => panes.forEach((p, i) => { const make = () => window.eramLens?.(p, 'pane' + i); if (p.el.closest('.opening')) make(); else later(make); });
   // Clear glass from the opening to the finished door. From there, scrolling on turns it frosted, and back again.
   let frost = -1;
   function shade() {
@@ -515,8 +524,12 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     set(plate, 'scale', need ? Math.max(1, (s.stage + need - s.top * (1 - s.h / s.stage)) / s.h) : 1); set(f.el, '--low', low.toFixed(1) + 'px');
   }
 
+  // Screens of 200 and more pictures a second get every second one: the eye sees no difference, the graphics card does.
+  let beat = 16, seen = 0, skip = false;
   function frame(now) {
     raf = 0;
+    if (seen && now - seen < 40) beat += (now - seen - beat) * .08; seen = now;
+    if (beat < 5.2 && last && (skip = !skip)) { wake(); return; }
     if ((glide || run) && last) judge(now - last);
     const dt = Math.min(64, now - last || 16); last = now;
     // Follow the scroll like a weight on a spring: no sudden change of speed between wheel notches.
@@ -734,13 +747,16 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   document.addEventListener('visibilitychange', () => { if (document.hidden) { if (coarse) release(); } else { last = 0; wake(); } });
 
   addEventListener('scroll', wake, { passive: true });
-  let width = 0;
+  let width = 0, settled = 0;
   addEventListener('resize', () => {
     // Mobile browsers resize when their toolbar hides; only react to real changes.
     if (innerWidth === width && Math.abs(innerHeight - vh) < 130) { toolbar(); return; }
-    width = innerWidth;
-    films.forEach(f => { if (f.tall !== tallQuery.matches) f.setup(); else f.size(); });
-    measure();
+    // Once the size has settled, not for every step of dragging the window's edge.
+    clearTimeout(settled); settled = setTimeout(() => {
+      width = innerWidth;
+      films.forEach(f => { if (f.tall !== tallQuery.matches) f.setup(); else f.size(); });
+      measure();
+    }, 90);
   });
   width = innerWidth;
   new MutationObserver(() => requestAnimationFrame(measure)).observe(root, { attributes: true, attributeFilter: ['dir'] });

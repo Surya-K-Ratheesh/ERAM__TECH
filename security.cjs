@@ -16,6 +16,15 @@ function check(file, data) {
     if (secrets.some(pattern => pattern.test(text))) throw Error('Possible credential in ' + file);
   }
 }
+// Our own scripts and styles are published without comments and spare spaces. Names stay as they are.
+let small;
+try { small = require('esbuild'); } catch { console.warn('esbuild is missing: scripts and styles are published as written'); }
+function tight(file, data) {
+  const type = /\.(js|css)$/.exec(file)?.[1];
+  if (!small || !type || file.startsWith('assets/vendor/')) return data;
+  const {code} = small.transformSync(data.toString(), {loader:type, minifyWhitespace:true, minifySyntax:true, charset:'utf8', legalComments:'inline'});
+  return Buffer.from(code);
+}
 function publish(dir = '.') {
   for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
     const file = path.posix.join(dir, entry.name);
@@ -35,7 +44,7 @@ function publish(dir = '.') {
       .find(r=>!r.has && r.source.slice(1)+'index.html'===file);
     const dest = path.join('dist',route ? route.destination.slice(1) : file);
     fs.mkdirSync(path.dirname(dest), {recursive:true});
-    fs.writeFileSync(dest, data);
+    fs.writeFileSync(dest, tight(file, data));
   }
 }
 switch (process.argv[2]) {

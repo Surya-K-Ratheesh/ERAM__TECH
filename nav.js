@@ -10,7 +10,7 @@
     const w = box.offsetWidth, h = box.offsetHeight, size = w + 'x' + h;
     if (coarse || !window.chrome || lenses.get(box)?.size === size || !w) return;
     lenses.get(box)?.svg.remove();
-    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d');
+    const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), g = c.getContext('2d', { willReadFrequently: true });
     if (!g) return;
     const img = g.createImageData(w, h), d = img.data;
     const r = Math.min(h / 2, parseFloat(getComputedStyle(box).borderRadius) || 0), rim = Math.min(deep, h * .42);
