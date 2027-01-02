@@ -448,8 +448,9 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     beside = !still && getComputedStyle(story).position === 'sticky';
     rows = beside || still ? [] : scenes();
     boxes = new Map([house.el, ...films.map(f => f.el)].map(el => [el, { top: el.offsetTop + (el === house.el ? company.offsetTop : 0), h: el.offsetHeight }]));
+    films.forEach(f => f.seat = null);
     if (!still) seat();
-    wake();
+    toolbar();
   }
   const through = el => { const b = boxes.get(el); return clamp((y - b.top) / Math.max(1, b.h - vh)); };
   const near = (el, m = 1) => { const b = boxes.get(el); return y + vh * (1 + m) > b.top && y - vh * m < b.top + b.h; };
@@ -483,6 +484,16 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     story.classList.toggle('wait', here < .55);
   }
 
+  // On a phone the screen grows when the browser's toolbar hides. The scene is laid out for the smaller screen, so it is
+  // enlarged just enough to reach the foot of the taller one, except where its own section begins or ends there.
+  let tallBy = 0, low = 0;
+  function toolbar() { const s = $('.stage', made.el).offsetHeight; tallBy = !still && coarse && vw < 701 && arrival.tall ? clamp(innerHeight - s, 0, s * .2) : 0; wake(); }
+  function reach(f) {
+    const plate = $('.plate', f.el), b = boxes.get(f.el), need = clamp(Math.min(y - b.top, b.top + b.h - vh - y), 0, low);
+    const s = f.seat ??= { h: plate.offsetHeight, top: plate.offsetTop, stage: plate.parentElement.offsetHeight };
+    set(plate, 'scale', need ? Math.max(1, (s.stage + need - s.top * (1 - s.h / s.stage)) / s.h) : 1); set(f.el, '--low', low.toFixed(1) + 'px');
+  }
+
   function frame(now) {
     raf = 0;
     if ((glide || run) && last) judge(now - last);
@@ -496,6 +507,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       const k = 2 / (coarse ? .08 : .12), x = k * dt / 1000, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), t = (speed - k * gap) * dt / 1000;
       speed = (speed - k * t) * e; y = scrollY + (-gap + t) * e;
     }
+    low = Math.abs(tallBy - low) < .5 ? tallBy : low + (tallBy - low) * (1 - Math.exp(-dt / 110));
     for (const f of films) {
       if (begun && (f === arrival || near(f.el, 1) || y > 4 && near(f.el, 5) && films[films.indexOf(f) - 1].full)) f.load();
       if (!near(f.el, .3)) continue;
@@ -515,13 +527,14 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       }
       if (f === made && !still) sit(f.p);
       if (f === dusk && !still) { const plate = $('.plate', f.el); set(plate, '--rise', 10 * (1 - ease(.5, .95, f.p))); set(plate, '--o', ease(.52, .74, f.p)); }
+      if (f !== made && !still) reach(f);
       f.draw(dt);
     }
     if (!still) {
       if (near(house.el, .3)) enter();
     }
     shade();
-    if (glide || run || y !== scrollY || films.some(f => near(f.el, .3) && (f.v || f.queue.length))) wake();
+    if (low !== tallBy || glide || run || y !== scrollY || films.some(f => near(f.el, .3) && (f.v || f.queue.length))) wake();
   }
   // One scroll gesture moves to the next scene of a film. Between the films the page scrolls freely.
   // Positions are film progress: outside the closed door, the stair, the skylight, the sky.
@@ -693,7 +706,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   let width = 0;
   addEventListener('resize', () => {
     // Mobile browsers resize when their toolbar hides; only react to real changes.
-    if (innerWidth === width && Math.abs(innerHeight - vh) < 130) return;
+    if (innerWidth === width && Math.abs(innerHeight - vh) < 130) { toolbar(); return; }
     width = innerWidth;
     films.forEach(f => { if (f.tall !== tallQuery.matches) f.setup(); else f.size(); });
     measure();

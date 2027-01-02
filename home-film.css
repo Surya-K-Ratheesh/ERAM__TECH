@@ -248,3 +248,24 @@ html.lite:not(.still) .pane{-webkit-backdrop-filter:none!important;backdrop-filt
 /* Changing language: a soft sweep in the direction the new language is read. */
 /* On phones the clear glass is exactly that: no blur to work out again on every refresh of the film behind it. */
 @media(pointer:coarse){html:not(.still) .pane{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Phones: the words of a scene are one slim bar of clear glass, in a row with the WhatsApp button, so the scene stays in view.
+   The sentence is left to screen readers; the page behind the button tells more. --low follows the phone's own toolbar. */
+@media(max-aspect-ratio:9999/10000) and (max-width:700px){
+ html:not(.still) :is(#arrival,#dusk) .caption.pane{--gap:6px;--cta:#ffffff14;--line:#ffffff6b;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:10px;row-gap:3px;inset-inline:16px 82px;width:auto;max-width:none;height:56px;padding:0;padding-inline:18px var(--gap);bottom:calc(max(16px,env(safe-area-inset-bottom)) - var(--low,0px))}
+ html:not(.still) :is(#arrival,#dusk) .caption.pane h2{margin:0;font-size:16px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+ html:not(.still) :is(#arrival,#dusk) .caption.pane .brief{display:block;grid-row:2;font-size:12.5px;font-weight:500;line-height:1.2;white-space:nowrap}
+ html:not(.still) :is(#arrival,#dusk) .caption.pane p,html:not(.still) :is(#arrival,#dusk) .caption.pane .full{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+ /* The whole bar is the link; its button is a lighter piece of the same glass, like the marked item in the navbar. */
+ html:not(.still) :is(#arrival,#dusk) .caption.pane .btn{grid-area:1/2/3/3;min-height:44px;padding:0 16px;border:0;border-radius:calc(var(--r) - var(--gap));background:var(--cta);box-shadow:inset 0 0 0 1px var(--line);color:inherit;font-size:14px;font-weight:600}
+ html:not(.still) :is(#arrival,#dusk) .caption.pane .btn::after{content:"";position:absolute;inset:0;border-radius:var(--r)}
+ html:not(.still) :is(#arrival,#dusk) .caption.pane .see-more{display:inline}
+ /* Dark words on light glass in the bright rooms, white words on dark glass outside: the same as the navbar above. */
+ html:not(.still) #arrival .caption.pane.night:is([data-from='.44'],[data-from='.67']){--on:#0a1a30;--tint:#ffffff4d;--halo:#ffffff8c;--cta:#ffffff73;--line:#ffffffd9}
+ html:not(.still) #arrival .caption.pane.night[data-from='.2']{--tint:#0a15265c}html:not(.still) #dusk .caption.pane.night{--tint:#0a152647}
+ /* When the toolbar hides, the screen is taller than the scene was laid out for: let the picture reach the new foot of it. */
+ html:not(.still) :is(#arrival,#dusk) .stage{overflow:visible;overflow-x:clip;clip-path:inset(0 0 calc(100svh - 100lvh))}
+ html:not(.still) :is(#arrival,#dusk) .plate{transform-origin:0 calc(var(--at,50%)*-1)}
+ html:not(.still) .flood{bottom:calc(100svh - 100lvh)}
+}
+.brief,.see-more{display:none}
+@media(max-width:350px){html:not(.still) :is(#arrival,#dusk) .caption.pane{height:48px;--gap:4px;inset-inline:10px 66px;padding-inline-start:14px}html:not(.still) :is(#arrival,#dusk) .caption.pane .btn{min-height:40px;padding:0 12px}html:not(.still) :is(#arrival,#dusk) .caption.pane h2{font-size:15px}html:not(.still) :is(#arrival,#dusk) .caption.pane .brief{font-size:12px}}
