@@ -293,3 +293,6 @@ html:not(.still) .opening>.trust{width:fit-content;padding:clamp(10px,.8vw,15px)
 @media(max-aspect-ratio:9999/10000),(max-width:1100px){.hint{bottom:calc(100% + 14px);translate:-50% 0}}
 @media(max-height:640px) and (max-aspect-ratio:9999/10000){.hint{bottom:calc(100% + 6px)}.hint i{width:20px;height:32px}}
 @media(max-height:560px) and (min-aspect-ratio:1/1){.hint{display:none}}
+/* Phones: the company's words are small enough for the whole building to stand under them on one screen. */
+@media(max-aspect-ratio:9999/10000) and (max-width:700px){html:not(.still) .story{padding-top:calc(var(--head) + 18px);font-size:clamp(15px,2.05svh,18px);line-height:1.45}.story h2{font-size:clamp(23px,min(8.5vw,3.55svh),36px);line-height:1.08}[dir=rtl] .story h2{line-height:1.28}.story .lead{font-size:1em;line-height:1.45}.story .intro>*+*,.story>*+*{margin-top:.75em}
+ .scope p{font-size:14px}.scope ul{font-size:clamp(16px,min(5.4vw,2.35svh),22px);line-height:1.5;letter-spacing:-.02em;margin-top:.15em}html:not(.still) .story>.panel{padding-top:4px}}
