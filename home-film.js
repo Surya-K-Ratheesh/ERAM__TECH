@@ -2,6 +2,7 @@
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   root.classList.toggle('still', still);
+  const coarse = matchMedia('(pointer:coarse)').matches;
   const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
   const ease = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x); };
   const $ = (s, el = document) => el.querySelector(s);
@@ -113,7 +114,15 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     done(t) {
       if (t.from !== this) return; // From before the graphics memory was lost.
       if (!this.spare.has(t.size)) this.spare.set(t.size, []);
-      const list = this.spare.get(t.size); if (list.length < 8) list.push(t); else this.gl.deleteTexture(t);
+      const list = this.spare.get(t.size); if (list.length < (coarse ? 3 : 8)) list.push(t); else this.gl.deleteTexture(t);
+    }
+    // Gives back the graphics memory that is only kept for reuse.
+    clear() {
+      const gl = this.gl;
+      for (const list of this.spare.values()) list.forEach(t => gl.deleteTexture(t));
+      this.spare.clear();
+      for (const s of this.sheets?.values() || []) { gl.deleteTexture(s.t); gl.deleteFramebuffer(s.f); }
+      this.sheets?.clear();
     }
     draw(a, b, flow, most, u, shutter, zoom, front, fine, rest = 0, ahead = 0) {
       const gl = this.gl; gl.useProgram(this.main);
@@ -209,6 +218,16 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       const width = Math.round((this.tall && !still ? this.rich ? full : Math.min(full, [720, 600, 480][pace.level]) : [1, .75, .55][pace.level] * full) / w) * w;
       for (const c of [this.base, this.front]) if (c && c.width !== width) { c.width = width; c.height = width / w * h; this.shown = ''; }
     }
+    // Out of view, a film gives its pictures back: a phone that holds all three films at once becomes slow everywhere.
+    // The canvas keeps the last picture, and the files stay, so it is ready again before it comes back into view.
+    sleep() {
+      if (this.asleep || !this.painter?.ok || this.lost) return;
+      this.asleep = true;
+      for (const map of [this.ready, this.small]) { map.forEach(f => this.free(f)); map.clear(); }
+      this.queue.forEach(q => { q.bitmaps.forEach(b => b?.close()); if (q.sent) this.free(q.sent); this.busy.delete(q.small ? 's' + q.i : q.i); }); this.queue = [];
+      this.fine.forEach(f => { if (f.tex) this.free(f.tex); f.tex = null; f.in = 0; });
+      this.painter.clear(); this.at = null; this.v = 0;
+    }
     free(f) { for (const t of [f.image, f.mask, f.flow]) if (t) this.painter?.done(t); }
     // Scroll progress to a position in the frame list, such as 12.4.
     place(p) {
@@ -232,7 +251,6 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       const keep = (i, file) => {
         if (run !== this.run) return;
         this.files.set(i, file); wake();
-        if (!still && i % 4 === 0) this.decode(i, true);
       };
       if (still) {
         const i = this.rest(), blob = r => r.blob();
@@ -281,7 +299,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
         const bitmaps = await pictures([
           [file.image, small ? { resizeWidth: this.tall ? 360 : 800, resizeQuality: 'medium' } : fit],
           file.mask && [file.mask, raw], !small && file.flow && [file.flow, raw]]);
-        if (run !== this.run) { bitmaps.forEach(b => b?.close()); return; }
+        if (run !== this.run || this.asleep) { bitmaps.forEach(b => b?.close()); if (run === this.run) this.busy.delete(id); return; }
         this.queue.push({ i, small, bitmaps });
         wake();
       } catch { if (!small) this.files.delete(i); this.busy.delete(id); }
@@ -306,7 +324,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
           f.busy = true; const run = this.run, load = n => fetch(this.dir + n + '?v=12').then(r => { if (!r.ok) throw Error(r.status); return r.blob(); });
           const raw = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
           Promise.all([load('q_' + f.name + '.avif'), f.cut ? load('q_' + f.name + '_m.webp') : null]).then(([image, mask]) => pictures([[image, {}], mask && [mask, raw]])).then(([image, mask]) => {
-            if (run === this.run && !this.lost) { f.tex = { image: this.painter.texture(image), mask: mask && this.painter.texture(mask) }; f.in = 0; }
+            if (run === this.run && !this.lost && !this.asleep) { f.tex = { image: this.painter.texture(image), mask: mask && this.painter.texture(mask) }; f.in = 0; }
             image.close(); mask?.close(); f.busy = false; wake();
           }).catch(() => { /* The film frame stays. */ });
         }
@@ -322,6 +340,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     draw(dt) {
       if (!this.painter) { this.plain(); return; }
       if (this.lost) return;
+      this.asleep = false;
       try { if (!this.painter.ready()) { wake(); return; } } catch { this.lost = true; return; }
       const now = this.place(this.p), i = Math.min(Math.floor(now), Math.max(0, this.count - 2)), u = now - i;
       // Frames travelled per sixtieth of a second: how long the shutter stays open.
@@ -334,11 +353,14 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
         const wants = dir > 0 ? [0, 1, 2, 3, 4, 5, 6, -1, -2] : [1, 0, -1, -2, -3, -4, -5, 2, 3];
         for (const o of wants) { if (this.busy.size > (lead ? 15 : 9)) break; const k = i + o + lead * dir; if (k >= 0 && k < this.count) this.decode(k); }
         if (lead) for (const k of [i, i + 1]) if (this.busy.size < 16) this.decode(k);
+        // The small ones follow, nearest first and two at a time.
+        let two = 2; for (const id of this.busy) if (typeof id === 'string') two--;
+        for (let d = 0, c = Math.round(now / 4) * 4; two > 0 && d < this.count; d += 4) for (const k of d ? [c - d, c + d] : [c]) if (two > 0 && this.files.has(k) && !this.small.has(k) && !this.busy.has('s' + k)) { this.decode(k, true); two--; }
       }
       // At speed, more than one frame can be needed per refresh.
       const since = performance.now();
       for (let n = 3 * Math.min(3, 1 + Math.round(Math.abs(this.v))); n-- && this.queue.length;) { this.upload(now + (lead * .5) * dir); if (performance.now() - since > 5) break; }
-      while (this.ready.size > (pace.level ? 14 : 24)) { const k = [...this.ready.keys()].sort((a, b) => Math.abs(b - now) - Math.abs(a - now))[0]; this.free(this.ready.get(k)); this.ready.delete(k); }
+      while (this.ready.size > (pace.level || coarse ? 14 : 24)) { const k = [...this.ready.keys()].sort((a, b) => Math.abs(b - now) - Math.abs(a - now))[0]; this.free(this.ready.get(k)); this.ready.delete(k); }
       let a = this.ready.get(i), b = this.ready.get(i + 1), flow = a?.flow, mix = u, exact = a && b;
       if (!exact) {
         let best = null, gap = 1e9;
@@ -385,7 +407,6 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   const [arrival, made, dusk] = films;
   const statement = $('.statement'), lit = $('.lit');
   const company = $('.house'), house = { el: $('.track'), key: 'h' }, pane = $('.view'), hall = $('.hall'), story = $('.story'), panel = $('.panel');
-  const coarse = matchMedia('(pointer:coarse)').matches;
   // The page itself comes first: the films start once it has loaded, or at the first touch or turn of the wheel.
   let begun = document.readyState === 'complete';
   const begin = () => { if (!begun) { begun = true; wake(); } };
@@ -510,7 +531,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     low = Math.abs(tallBy - low) < .5 ? tallBy : low + (tallBy - low) * (1 - Math.exp(-dt / 110));
     for (const f of films) {
       if (begun && (f === arrival || near(f.el, 1) || y > 4 && near(f.el, 5) && films[films.indexOf(f) - 1].full)) f.load();
-      if (!near(f.el, .3)) continue;
+      if (!near(f.el, .6)) { if (!still && !near(f.el, 1)) f.sleep(); continue; }
       f.p = still ? f.rest() / (f.count - 1) : through(f.el);
       // The film ends a little before the section does, leaving a hold.
       const p = f.p;
@@ -534,7 +555,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       if (near(house.el, .3)) enter();
     }
     shade();
-    if (low !== tallBy || glide || run || y !== scrollY || films.some(f => near(f.el, .3) && (f.v || f.queue.length))) wake();
+    if (low !== tallBy || glide || run || y !== scrollY || films.some(f => near(f.el, .6) && (f.v || f.queue.length))) wake();
   }
   // One scroll gesture moves to the next scene of a film. Between the films the page scrolls freely.
   // Positions are film progress: outside the closed door, the stair, the skylight, the sky.
@@ -700,7 +721,17 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     if (to) { event.preventDefault(); if (held) feed(dir, held); else go(to); }
   });
 
+  // The scroll hint on the first screen also works as a button.
+  $('.hint')?.addEventListener('click', () => { const to = target(1); if (to) go(to); });
+
   function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+
+  // The browser keeps this page for the Back button, and keeps it while another app is in front. It must not hold on to
+  // the graphics memory then, or the next pages become slow as well.
+  const release = () => { if (!still) films.forEach(f => f.sleep()); };
+  addEventListener('pagehide', release);
+  addEventListener('pageshow', event => { if (event.persisted) { last = 0; wake(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (coarse) release(); } else { last = 0; wake(); } });
 
   addEventListener('scroll', wake, { passive: true });
   let width = 0;

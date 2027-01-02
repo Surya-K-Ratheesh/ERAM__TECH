@@ -284,3 +284,12 @@ html:not(.still) .opening>.trust{width:fit-content;padding:clamp(10px,.8vw,15px)
 }
 .shop p{text-wrap:pretty}@media(max-aspect-ratio:9999/10000) and (max-height:690px){.house{--photo:29svh}}
 @media(max-width:340px) and (max-height:620px){.house{--photo:22svh}}
+/* The scroll hint: a small outline of a wheel or a fingertip's path, with a dot gliding down. It leaves with the first screen. */
+.hint{position:absolute;left:50%;bottom:50%;translate:-50% 50%;display:grid;justify-items:center;gap:7px;min-width:48px;padding:4px 8px;border:0;background:none;color:#fff;font-family:inherit;font-size:12px;font-weight:600;line-height:1;letter-spacing:.02em;text-shadow:0 0 10px #0a1526d9,0 1px 3px #0a152680;cursor:pointer}
+.hint i{position:relative;width:22px;height:36px;border:1.5px solid #fff;border-radius:11px;background:#0a152640;box-shadow:0 2px 12px #0a152659}
+.hint i::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:#fff}
+@media(prefers-reduced-motion:no-preference){.opening.on .hint i::after{animation:hint 2.2s cubic-bezier(.45,.05,.3,1) 5}@keyframes hint{0%{opacity:0;transform:none}20%{opacity:1}65%{opacity:1;transform:translateY(12px)}85%,to{opacity:0;transform:translateY(14px)}}}
+.still .hint{display:none}[dir=rtl] .hint{letter-spacing:0}
+@media(max-aspect-ratio:9999/10000),(max-width:1100px){.hint{bottom:calc(100% + 14px);translate:-50% 0}}
+@media(max-height:640px) and (max-aspect-ratio:9999/10000){.hint{bottom:calc(100% + 6px)}.hint i{width:20px;height:32px}}
+@media(max-height:560px) and (min-aspect-ratio:1/1){.hint{display:none}}
