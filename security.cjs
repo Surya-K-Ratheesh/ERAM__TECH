@@ -25,6 +25,11 @@ function tight(file, data) {
   const {code} = small.transformSync(data.toString(), {loader:type, minifyWhitespace:true, minifySyntax:true, charset:'utf8', legalComments:'inline'});
   return Buffer.from(code);
 }
+// The home page carries its styles inside it, so its first picture never waits for three more files.
+function inline(data) {
+  return Buffer.from(data.toString().replace(/<link rel="stylesheet" href="\/([\w-]+\.css)\?v=[^"]*">/g,
+    (_, file) => '<style>' + tight(file, fs.readFileSync(file)).toString().trim() + '</style>'));
+}
 function publish(dir = '.') {
   for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
     const file = path.posix.join(dir, entry.name);
@@ -44,7 +49,7 @@ function publish(dir = '.') {
       .find(r=>!r.has && r.source.slice(1)+'index.html'===file);
     const dest = path.join('dist',route ? route.destination.slice(1) : file);
     fs.mkdirSync(path.dirname(dest), {recursive:true});
-    fs.writeFileSync(dest, tight(file, data));
+    fs.writeFileSync(dest, file === 'index.html' ? inline(data) : tight(file, data));
   }
 }
 switch (process.argv[2]) {

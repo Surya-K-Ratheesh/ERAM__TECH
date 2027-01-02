@@ -186,13 +186,21 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   const here = parts => Promise.all(parts.map(p => p ? createImageBitmap(p[0], p[1]) : null));
   const pictures = parts => worker ? new Promise((yes, no) => { waiting.set(++asked, { yes, no, parts }); worker.postMessage({ id: asked, parts }); }) : here(parts);
   if (!still) try {
-    worker = new Worker('/film-decode.js?v=2');
+    worker = new Worker('/film-decode.js?v=3');
     worker.onmessage = ({ data }) => {
       const w = waiting.get(data.id); if (data.file) { w.keep(data.i, data.file); return; }
       waiting.delete(data.id); if (w.keep) { data.end ? w.yes() : w.no(Error('Pack')); return; }
        data.bitmaps ? w.yes(data.bitmaps) : here(w.parts).then(w.yes, w.no); };
     worker.onerror = () => { worker = null; for (const w of waiting.values()) w.keep ? w.no(Error('Worker')) : here(w.parts).then(w.yes, w.no); waiting.clear(); };
   } catch { worker = null; }
+  // The first drawing surface starts the graphics driver, and the page stands still meanwhile: half a second on a modest
+  // phone. So the worker asks for one first, and the films begin when the driver is running.
+  let warm = false;
+  const warmUp = () => {
+    const go = () => { if (!warm) { warm = true; wake(); } };
+    if (!worker || still) { go(); return; }
+    waiting.set(++asked, { yes: go, no: go, keep() {} }); worker.postMessage({ id: asked, warm: true }); setTimeout(go, 2500);
+  };
 
   // One scroll film: numbered frames, decoded and sent to the GPU just ahead of the scroll position.
   class Film {
@@ -252,7 +260,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     masked(i) { const t = this.times ? this.times[i] : i / (this.count - 1); return this.front && t >= this.range[0] && t <= this.range[1]; }
     // Coarse to fine, so a fast scroll always has a nearby frame to show.
     load() {
-      if (this.started || !open) return;
+      if (this.started || !open || !warm) return;
       this.prepare();
       this.started = true;
       const run = this.run, name = i => this.key + String(i).padStart(3, '0');
@@ -416,8 +424,8 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   const statement = $('.statement'), lit = $('.lit');
   const company = $('.house'), house = { el: $('.track'), key: 'h' }, pane = $('.view'), hall = $('.hall'), story = $('.story'), panel = $('.panel');
   // The page itself comes first: the films start once it has loaded, or at the first touch or turn of the wheel.
-  let begun = document.readyState === 'complete';
-  const begin = () => { if (!begun) { begun = true; wake(); } };
+  let begun = document.readyState === 'complete'; if (begun) warmUp();
+  const begin = () => { if (!begun) { begun = true; warmUp(); wake(); } };
   // The later films get their drawing programs early, one by one, so none of them is prepared during a scroll.
   if (!still) addEventListener('load', () => [made, dusk].forEach((f, i) => setTimeout(() => f.prepare(), 2200 + 900 * i)), { once: true });
   if (!begun) { addEventListener('load', () => setTimeout(begin, 60), { once: true }); for (const e of ['touchstart', 'wheel', 'keydown', 'scroll']) addEventListener(e, begin, { once: true, passive: true }); }

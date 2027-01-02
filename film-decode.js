@@ -23,7 +23,12 @@ async function unpack(id, url) {
     if (done) { if (!list || list.length) throw Error('Cut short'); return; }
   }
 }
-onmessage = async ({ data: { id, parts, pack } }) => {
+onmessage = async ({ data: { id, parts, pack, warm } }) => {
+  if (warm) {
+    // Starts the graphics driver, so that the page itself never waits for it. Given back once the films have their own.
+    try { const gl = new OffscreenCanvas(1, 1).getContext('webgl2'); gl.getParameter(gl.VERSION); setTimeout(() => gl.getExtension('WEBGL_lose_context')?.loseContext(), 6000); } catch { /* The page starts it. */ }
+    postMessage({ id, end: true }); return;
+  }
   if (pack) { unpack(id, pack).then(() => postMessage({ id, end: true }), () => postMessage({ id })); return; }
   try {
     const bitmaps = await Promise.all(parts.map(p => p ? createImageBitmap(p[0], p[1]) : null));
