@@ -135,7 +135,7 @@ mountStudies(({T,scene,kind,box,panels,finish,stone,rubber,card,draw})=>{
     }
   }
   return {floor:base-.12,radius:8.85,centerZ:-1.85,target:.12,elevation:.14,reset:animateDoor(card,pose,draw)};
-});
+}, import.meta.url);
 
 function animateDoor(card,pose,draw){
   const button=card.querySelector('[data-control="toggle"]');

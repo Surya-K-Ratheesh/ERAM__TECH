@@ -1,3 +1,4 @@
+import { photoTexture } from '/scene-runtime.js';
 import { glazedLeaf, glazedSides } from './hinged-glass.js?v=2';
 import { reflectiveGlass } from './glass.js';
 
@@ -36,7 +37,7 @@ export async function buildEntrance(THREE, model, hinge, box, refresh, display) 
   const timber = !!display.querySelector('[data-finish="natural"]');
   const wood = material(0xe2c2ac, .04, .58);
   if (timber || design === '5' || variant === 7) {
-    grain ??= new THREE.TextureLoader().loadAsync('/assets/wood-entrance.jpg');
+    grain ??= photoTexture(THREE, '/assets/wood-entrance.jpg');
     const map = (await grain).clone();
     map.colorSpace = THREE.SRGBColorSpace;
     map.offset.set(362/720,370/1280);

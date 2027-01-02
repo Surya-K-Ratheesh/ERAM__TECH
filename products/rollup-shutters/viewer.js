@@ -31,4 +31,4 @@ mountStudies(({T,scene,kind,panels,finish,card,draw})=>{
     metalPalette:[0xeadcba,0xc8cacc,0x363e48],
     reset:()=>move(0,true)
   };
-});
+}, import.meta.url);

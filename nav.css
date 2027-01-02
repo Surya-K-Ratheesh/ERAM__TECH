@@ -93,3 +93,21 @@ html.turn.to-ar::view-transition-new(root){-webkit-mask-image:linear-gradient(27
 @media(pointer:coarse){.pure{-webkit-backdrop-filter:none;backdrop-filter:none}}
 /* The bar is slim, but a finger still finds its links: each takes the gap around it too. */
 @media(pointer:coarse){.site-header :is(.site-nav a,.language-switch){position:relative}.site-header :is(.site-nav a,.language-switch)::after{content:"";position:absolute;inset:-4px 0}}
+
+/* The cookie question: the same glass and corner as the bar, just above the WhatsApp button and the home page's own boxes. */
+.consent{--side:16px;--up:84px;position:fixed;z-index:49;bottom:calc(var(--up) + env(safe-area-inset-bottom));right:var(--side);width:min(372px,100vw - var(--side)*2);box-sizing:border-box;padding:18px;border-radius:calc(var(--item-r) + var(--in));color:#0a1a30;background:linear-gradient(#ffffffc7,#ffffffa8);-webkit-backdrop-filter:blur(16px) saturate(1.7) brightness(1.08);backdrop-filter:blur(16px) saturate(1.7) brightness(1.08);box-shadow:inset 0 1.5px 1px -.5px #fff,inset 0 0 0 1px #ffffff80,0 18px 44px -14px #0a152659,0 2px 8px #0a15261f;font-family:'Mona Sans',Alexandria,sans-serif;text-align:start;animation:consent .5s .5s cubic-bezier(.2,.7,.2,1) backwards}
+.consent[hidden]{display:none}
+body:has(.trust) .consent{--up:117px}
+@media(max-width:820px){body:has(.trust) .consent{--up:153px}}
+@media(max-width:360px){.consent{--side:10px}body:has(.trust) .consent{--up:140px}}
+.consent strong{display:block;font-size:15px;font-weight:640;line-height:1.4}
+.consent p{margin:5px 0 15px;font-size:13px;line-height:1.55;color:#22344f}
+.consent a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.consent div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.consent button{height:44px;margin:0;padding:0 12px;border:0;border-radius:var(--item-r);font:600 14px/1 'Mona Sans',Alexandria,sans-serif;color:#0a1a30;background:#ffffffc7;box-shadow:inset 0 0 0 1px #0a1a3021;cursor:pointer;touch-action:manipulation;transition:background .22s}
+.consent button+button{color:#fff;background:#162e4b;box-shadow:inset 0 1px 1px #ffffff59}
+.consent button:hover{background:#fff}.consent button+button:hover{background:#21436b}
+.consent :focus-visible{outline:2px solid #162e4b;outline-offset:2px}
+@keyframes consent{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.consent{animation:none}}
+@media print{.consent{display:none}}

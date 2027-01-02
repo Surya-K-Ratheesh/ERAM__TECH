@@ -1,12 +1,12 @@
-import {loadThree, activatePreview} from '/scene-runtime.js';
+import {loadThree, activatePreview, mount} from '/scene-runtime.js';
 async function start(card) {
   const stage = card.querySelector('.scene-viewport');
-  const status = card.querySelector('.sky-options p');
-  const controls = card.querySelectorAll('.sky-view button, .sky-view input, .sky-options select');
+  const status = card.querySelector('[role=status]');
+  const controls = card.querySelectorAll('[data-control]');
   const get = name => card.querySelector(`[data-control="${name}"]`);
   const fallback = () => showFallback(card);
   const T = await loadThree();
-  const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
+  const renderer = new T.WebGLRenderer({canvas:stage.canvas, alpha:true, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -290,17 +290,7 @@ async function start(card) {
 function showFallback(card) {
   card.querySelector('.scene-viewport').dataset.ready = 'false';
   card.querySelector('[role=status]').textContent = '3D unavailable. View the installation photos below.';
-  card.querySelectorAll('.sky-view button, .sky-view input, .sky-options select').forEach(control => control.disabled = true);
+  card.querySelectorAll('[data-control]').forEach(control => control.disabled = true);
 }
 
-const loader = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    loader.unobserve(entry.target);
-    start(entry.target).catch(error => {
-      console.warn(error);
-      showFallback(entry.target);
-    });
-  }
-}, {rootMargin:'180px'});
-document.querySelectorAll('.sky-study').forEach(card => loader.observe(card));
+mount('.sky-study', import.meta.url, start, showFallback);

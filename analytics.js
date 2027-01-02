@@ -4,19 +4,9 @@
   const key = 'eram-analytics-v1';
   let choice, started = false;
   try { choice = localStorage.getItem(key); } catch { choice = null; }
-  const ar = document.documentElement.lang === 'ar' || new URLSearchParams(location.search).get('lang') === 'ar';
   const settings = document.querySelector('[data-consent-settings]');
-  function button(parent, text, action) {
-    const el = document.createElement('button');
-    el.type = 'button';
-    el.style.touchAction = 'manipulation';
-    el.className = 'button';
-    el.textContent = text;
-    el.onclick = action;
-    parent.append(el);
-  }
   function decide(value) {
-    dialog.close();
+    box.hidden = true;
     try {
       localStorage.setItem(key, value);
       if (localStorage.getItem(key) !== value) value = 'no';
@@ -39,27 +29,56 @@
     if (started) gtag('consent','update',{analytics_storage:'granted'});
     else startAnalytics();
   }
-  const dialog = document.createElement('dialog');
-  dialog.style.cssText = 'margin:auto;padding:24px;max-width:min(440px,92vw);border:0;border-radius:16px';
-  dialog.setAttribute('aria-labelledby','analytics-prompt');
-  const message = document.createElement('p');
-  message.id = 'analytics-prompt';
-  message.textContent = ar ? 'هل تسمح بملفات تعريف الارتباط الاختيارية من Google Analytics لقياس الزيارات والتفاعل مع المنتجات والاستفسارات؟ يُحفظ اختيارك على هذا الجهاز ويمكن تغييره من صفحة الخصوصية.' : 'Allow optional Google Analytics cookies to measure visits, product interactions and enquiries? Your choice is saved on this device. You can change it on the privacy page.';
-  const actions = document.createElement('div');
-  actions.style.cssText = 'display:flex;gap:12px;margin-top:18px;flex-wrap:wrap';
-  dialog.append(message, actions);
-  document.body.append(dialog);
-  button(actions, ar?'رفض':'Decline',()=>decide('no'));
-  button(actions, ar?'السماح':'Allow',()=>decide('yes'));
-  if (settings) button(settings, ar?'إعدادات التحليلات':'Analytics settings',()=>dialog.showModal());
+  // A small card of glass above the WhatsApp button. It asks once and never stops the page (styles in nav.css).
+  const words = {
+    en:['Cookies','Optional Google Analytics cookies help us measure visits, product interactions and enquiries. You can change your choice on the ','privacy page','Decline','Allow','Analytics settings'],
+    ar:['ملفات تعريف الارتباط','تساعدنا ملفات تعريف الارتباط الاختيارية من Google Analytics على قياس الزيارات والتفاعل مع المنتجات والاستفسارات. يمكنك تغيير اختيارك من ','صفحة الخصوصية','رفض','السماح','إعدادات التحليلات']
+  };
+  const make = (parent, tag, name) => {
+    const el = document.createElement(tag);
+    if (name) el.className = name;
+    parent.append(el);
+    return el;
+  };
+  const box = document.createElement('section');
+  box.className = 'consent';
+  box.hidden = true;
+  box.dataset.noTranslate = '';
+  const title = make(box,'strong'), message = make(box,'p'), actions = make(box,'div');
+  const said = document.createTextNode(''), link = document.createElement('a');
+  link.href = '/privacy/';
+  message.append(said, link, '.');
+  const no = make(actions,'button'), yes = make(actions,'button');
+  no.type = yes.type = 'button';
+  no.onclick = () => decide('no');
+  yes.onclick = () => decide('yes');
+  document.querySelector('.site-header')?.after(box);
+  if (!box.isConnected) document.body.append(box);
+  let again;
+  if (settings) {
+    again = make(settings,'button','button');
+    again.type = 'button';
+    again.onclick = () => { box.hidden = false; no.focus(); };
+  }
+  function speak() {
+    const ar = document.documentElement.lang === 'ar';
+    const text = words[ar ? 'ar' : 'en'];
+    [title, said, link, no, yes].forEach((el, i) => { el.textContent = text[i]; });
+    if (again) again.textContent = text[5];
+    box.lang = ar ? 'ar' : 'en';
+    box.dir = ar ? 'rtl' : 'ltr';
+    box.setAttribute('aria-label', text[0]);
+  }
+  speak();
+  new MutationObserver(speak).observe(document.documentElement, {attributeFilter:['lang']});
   window.addEventListener('storage', event => {
     if (event.key !== key && event.key !== null) return;
     let saved;
     try { saved = localStorage.getItem(key); } catch { saved = null; }
-    if (saved === 'yes' || saved === 'no') dialog.close();
+    if (saved === 'yes' || saved === 'no') box.hidden = true;
     applyChoice(saved);
   });
-  if (!choice && !settings) dialog.showModal();
+  if (!choice) box.hidden = false;
   if (choice === 'yes') startAnalytics();
   function gtag(){
     if (choice === 'yes' || arguments[0] === 'consent') window.dataLayer.push(arguments);

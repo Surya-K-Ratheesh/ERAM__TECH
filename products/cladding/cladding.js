@@ -64,4 +64,4 @@ mountStudies(({T,kind,box,mesh,panels,finish,stone,rubber,glass})=>{
     elevation:kind==='soffit' ? -.32 : .14,
     target:kind==='soffit' ? .24 : -.07
   };
-});
+}, import.meta.url);

@@ -1,12 +1,12 @@
-import {loadThree, activatePreview} from '/scene-runtime.js';
+import {loadThree, activatePreview, mount} from '/scene-runtime.js';
 async function start(card,build) {
   const stage = card.querySelector('.scene-viewport');
-  const status = card.querySelector('.sky-options p');
+  const status = card.querySelector('[role=status]');
   const controls = card.querySelectorAll('[data-control]');
   const get = name => card.querySelector(`[data-control="${name}"]`);
   const fallback = () => showFallback(card);
   const T = await loadThree();
-  const renderer = new T.WebGLRenderer({alpha:true, antialias:true});
+  const renderer = new T.WebGLRenderer({canvas:stage.canvas, alpha:true, antialias:true});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
@@ -149,17 +149,6 @@ function showFallback(card) {
   card.querySelectorAll('[data-control]').forEach(control => control.disabled = true);
 }
 
-export function mountStudies(build){
-const loader = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    loader.unobserve(entry.target);
-    start(entry.target,build).catch(error => {
-      console.warn(error);
-      showFallback(entry.target);
-    });
-  }
-}, {rootMargin:'180px'});
-document.querySelectorAll('.sky-study').forEach(card => loader.observe(card));
-
+export function mountStudies(build, url) {
+  mount('.sky-study', url, card => start(card, build), showFallback);
 }

@@ -1,6 +1,6 @@
+import { photoTexture } from '/scene-runtime.js';
+
 export async function buildEntrance(THREE, model, hinge, box, refresh, display) {
-  const photo = display.querySelector('.scene-fallback');
-  await photo.decode();
   const trim = new THREE.MeshStandardMaterial({color:0x232329, roughness:.35, metalness:.64});
   const cavity = new THREE.MeshStandardMaterial({color:0x090909, roughness:.85});
   const brass = new THREE.MeshStandardMaterial({color:0xd7b683, metalness:.7, roughness:.35});
@@ -9,7 +9,7 @@ export async function buildEntrance(THREE, model, hinge, box, refresh, display) 
     envMapIntensity:1.25, depthWrite:false
   });
   // Use one continuous grain across the joint above the moving leaf.
-  const map = new THREE.Texture(photo);
+  const map = await photoTexture(THREE, display.querySelector('.scene-fallback').src);
   map.colorSpace = THREE.SRGBColorSpace;
   map.offset.set(362 / 720, 370 / 1280);
   map.repeat.set(226 / 720, 604 / 1280);

@@ -1,9 +1,8 @@
+import { photoTexture } from '/scene-runtime.js';
 import { reflectiveGlass } from './glass.js?v=grid8';
 
 export async function buildEntrance(THREE, model, hinge, box, refresh, display) {
-  const photo = display.querySelector('.scene-fallback');
-  await photo.decode();
-  const grain = new THREE.Texture(photo);
+  const grain = await photoTexture(THREE, display.querySelector('.scene-fallback').src);
   grain.colorSpace = THREE.SRGBColorSpace;
   grain.anisotropy = 4;
   grain.needsUpdate = true;
