@@ -443,7 +443,8 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
 
   // Where the company is stacked, its scenes are the building with its words, then the workshop with its own.
   // Each fills the screen; what does not fit gets a stop of its own. On a low, wide screen only the first is a scene.
-  let rows = [];
+  const actions = $('.shop .actions');
+  let rows = [], lifts = [0, 0], feet = [0, 0];
   // The door always stands clear of the navbar and of its words, whatever the screen. For its two poses, the parts laid
   // out and the finished door, this works out how large it can be and where it sits. While the first profile is shown,
   // the words stand above it.
@@ -458,24 +459,32 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   }
   function sit(p) {
     if (!seats) return;
-    const a = ease(.3, .43, p), b = ease(.62, .88, p), at = n => seats[0][n] + (seats[1][n] - seats[0][n]) * a + (seats[2][n] - seats[1][n]) * b;
-    const plate = $('.plate', made.el), to = `translate(-50%,-50%) translateY(${at(1).toFixed(1)}px) scale(${at(0).toFixed(4)})`;
+    // The first profile stands on the foot of the screen, wherever that is.
+    const foot = low * (1 - ease(.1, .3, p)), a = ease(.3, .43, p), b = ease(.62, .88, p), at = n => seats[0][n] + (seats[1][n] - seats[0][n]) * a + (seats[2][n] - seats[1][n]) * b;
+    const plate = $('.plate', made.el), to = `translate(-50%,-50%) translateY(${(at(1) + foot).toFixed(1)}px) scale(${at(0).toFixed(4)})`;
     if (plate.style.transform !== to) plate.style.transform = to;
   }
 
   function scenes() {
     const top = company.offsetTop, cut = top + house.el.offsetTop, end = top + $('.shop').offsetTop + $('.shop').offsetHeight, list = [top];
+    lifts = [0, 0];
     if (vw > vh) return list;
-    const rest = (from, to) => { let at = from; while (to - vh - at > vh * .16) { at = Math.min(at + vh * .8, to - vh); list.push(Math.round(at)); } };
-    rest(top, cut);
+    // Both scenes are as tall as the screen without the browser's bar. While the bar shows, what stands at their foot is
+    // lifted above it by this much, as far as there is room.
+    const scope = $('.scope', story), last = actions.previousElementSibling;
+    lifts = [Math.min(panel.offsetTop - scope.offsetTop - scope.offsetHeight, cut - top - vh), vw > 700 ? 0 : Math.min(actions.offsetTop - last.offsetTop - last.offsetHeight - 12, end - cut - vh)].map(n => Math.max(0, n));
+    feet = [cut, end];
+    const rest = (from, to, spare = .16) => { let at = from; while (to - vh - at > vh * spare) { at = Math.min(at + vh * .8, to - vh); list.push(Math.round(at)); } };
+    rest(top, cut - lifts[0], .2);
     // A little too tall: the top of the photo is behind the navbar anyway.
-    const over = clamp(end - cut - vh, 0, vh * .16);
-    list.push(Math.round(cut + over)); rest(cut + over, end);
+    const over = clamp(end - lifts[1] - cut - vh, 0, vh * .16);
+    list.push(Math.round(cut + over)); rest(cut + over, end - lifts[1]);
     return list;
   }
   function measure() {
     bend(); frost = -1;
-    vh = innerHeight; vw = document.documentElement.clientWidth;
+    // On touch screens, the screen with the browser's bar: that is what the scenes are laid out for.
+    vh = coarse && !still ? Math.min(innerHeight, $('.stage', made.el).offsetHeight) : innerHeight; vw = document.documentElement.clientWidth;
     beside = !still && getComputedStyle(story).position === 'sticky';
     rows = beside || still ? [] : scenes();
     boxes = new Map([house.el, ...films.map(f => f.el)].map(el => [el, { top: el.offsetTop + (el === house.el ? company.offsetTop : 0), h: el.offsetHeight }]));
@@ -495,12 +504,13 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     if (!beside) {
       // Stacked: the building stays whole. The workshop follows as its own scene and settles into its frame.
       const up = clamp((y + vh - b.top) / vh);
-      pane.style.clipPath = panel.style.transform = '';
+      pane.style.clipPath = '';
+      [panel, actions].forEach((el, i) => { const up = clamp(feet[i] - y - vh - low, 0, lifts[i]), to = up ? `translateY(${px(-up)})` : ''; if (el.style.transform !== to) el.style.transform = to; });
       hall.style.transform = `scale(${(1.1 - .1 * ease(0, 1, up)).toFixed(5)})`;
       story.style.transform = story.style.visibility = pane.style.visibility = ''; story.classList.remove('wait');
       return;
     }
-    panel.style.transform = '';
+    panel.style.transform = actions.style.transform = '';
     const p = (y - b.top) / (b.h - vh), rise = ease(0, .74, p), grow = ease(.2, .8, p), top = vh * (1 - rise), side = vw * .15 * (1 - grow);
     pane.style.clipPath = grow >= 1 ? 'none' : `inset(${px(top)} ${px(side)} 0 round ${px(corner() * Math.min(1, (1 - grow) * 4))} ${px(corner() * Math.min(1, (1 - grow) * 4))} 0 0)`;
     // It stays ready out of sight, so the browser never has to prepare it during the move.
@@ -515,14 +525,17 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     story.classList.toggle('wait', here < .55);
   }
 
-  // On a phone the screen grows when the browser's toolbar hides. The scene is laid out for the smaller screen, so it is
+  // On a phone or tablet the screen grows when the browser's toolbar hides. The scene is laid out for the smaller screen, so it is
   // enlarged just enough to reach the foot of the taller one, except where its own section begins or ends there.
   let tallBy = 0, low = 0;
-  function toolbar() { const s = $('.stage', made.el).offsetHeight; tallBy = !still && coarse && vw < 701 && arrival.tall ? clamp(innerHeight - s, 0, s * .2) : 0; wake(); }
+  function toolbar() { const s = $('.stage', made.el).offsetHeight; tallBy = !still && coarse ? clamp(innerHeight - s, 0, s * .4) : 0; wake(); }
   function reach(f) {
-    const plate = $('.plate', f.el), b = boxes.get(f.el), need = clamp(Math.min(y - b.top, b.top + b.h - vh - y), 0, low);
-    const s = f.seat ??= { h: plate.offsetHeight, top: plate.offsetTop, stage: plate.parentElement.offsetHeight };
-    set(plate, 'scale', need ? Math.max(1, (s.stage + need - s.top * (1 - s.h / s.stage)) / s.h) : 1); set(f.el, '--low', low.toFixed(1) + 'px');
+    const plate = $('.plate', f.el), b = boxes.get(f.el), need = clamp(Math.min(y - b.top + low, b.top + b.h - vh - y), 0, low);
+    const s = f.seat ??= { h: plate.offsetHeight, top: plate.offsetTop, stage: plate.parentElement.offsetHeight }, head = f.tall ? s.top * (1 - s.h / s.stage) : s.top; // head: the picture's upper edge
+    const grow = need ? Math.max(1, (s.stage + need - head) / s.h) : 1;
+    set(plate, 'scale', grow); set(plate, '--grow', grow);
+    // The words go down with the picture, but never under the section that follows.
+    set(f.el, '--low', clamp(b.top + b.h - corner() - vh - y, 0, low).toFixed(1) + 'px');
   }
 
   // Screens of 200 and more pictures a second get every second one: the eye sees no difference, the graphics card does.
@@ -587,7 +600,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   const paceAt = p => { const x = clamp(p) * 400, i = Math.min(399, Math.floor(x)); return PACE[i] + (PACE[i + 1] - PACE[i]) * (x - i); };
   function pointAt(t) { let a = 0, b = 400; while (b - a > 1) { const m = (a + b) >> 1; if (PACE[m] <= t) a = m; else b = m; } return (a + clamp((t - PACE[a]) / (PACE[b] - PACE[a]))) / 400; }
   function stops(list) {
-    return list.flatMap(f => { if (f === house && !beside) return rows.map(y => ({ f, p: (y - rows[0]) / vh / 2, y })); const b = boxes.get(f.el); return SCENES[f.key].map(p => f.tall ? { .556: .48, .07: .06383 }[p] ?? p : p).map(p => ({ f, p, y: Math.round(b.top + (f === dusk && p === 1 ? 1 : p * ENDS[f.key]) * (b.h - vh) - (f === dusk && p === 1 ? corner() : 0)) })); });
+    return list.flatMap(f => { if (f === house && !beside) return rows.map((y, i) => i && (y < feet[0] || y > feet[0] + vh * .17) ? y - tallBy : y).map(y => ({ f, p: (y - rows[0]) / vh / 2, y })); const b = boxes.get(f.el); return SCENES[f.key].map(p => f.tall ? { .556: .48, .07: .06383 }[p] ?? p : p).map(p => ({ f, p, y: Math.round(b.top + (f === dusk && p === 1 ? 1 : p * ENDS[f.key]) * (b.h - vh) - (f === dusk && p === 1 ? corner() + tallBy : f === house && p === 1 ? tallBy : 0)) })); });
   }
   // The scene a gesture should go to, or null where the page scrolls normally.
   function target(dir, now = scrollY) {
