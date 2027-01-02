@@ -16,7 +16,8 @@ html[dir=rtl] body .foot *{font-family:"Eram Foot",Tahoma,sans-serif}
 .foot a:not(.brand):hover{color:var(--blue);text-decoration:underline;text-underline-offset:6px}
 [dir=rtl] .foot-name img{display:none}[dir=rtl] .foot .foot-name .mark{color:inherit;display:block;margin:0;text-align:start;font-size:clamp(40px,15.5vw,300px);font-weight:750;line-height:1.3;padding-bottom:.16em;white-space:nowrap}[dir=rtl] .foot-name b{font-weight:inherit;padding-block:.1em .3em;color:#0000;background:linear-gradient(#ee2c39 25%,#c8121e 80%);-webkit-background-clip:text;background-clip:text;forced-color-adjust:none}[dir=rtl] .foot-name b+b{background-image:linear-gradient(#1762c6 25%,#0a3f88 80%)}
 @media(min-width:701px) and (max-width:1000px){.foot-in{grid-template-columns:1fr 1.25fr 1fr}.who{grid-column:1/-1}.foot-low>:last-child{margin-inline-start:0}}
-@supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){html:not(.still) .foot-name{view-timeline:--foot block}.foot-name>*{animation:stand linear both;animation-timeline:--foot;animation-range:entry 15% contain 25%}@keyframes stand{from{transform:translateY(85%)}}}}
+/* The name rises once as the footer arrives. Tying it to the scroll position made the browser work on every refresh of the whole page. */
+@media(prefers-reduced-motion:no-preference){.foot-name.low>*{transform:translateY(85%)}.foot-name.low.up>*{transform:none;transition:transform 1.2s cubic-bezier(.22,.7,.16,1)}}
 @media(max-width:700px){
  .foot-in{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:30px 16px}.who,.foot-in>:last-child{grid-column:1/-1}.foot-in>div:not(.who)>:is(a,span),.foot-low>*{min-height:44px}.foot-low{gap:0 24px;padding-inline-end:0;padding-bottom:64px}.foot-low>:last-child{margin-inline-start:0}
 }

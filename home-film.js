@@ -387,7 +387,8 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
       this.shown = id; this.el.dataset.painted = i;
       let front = null;
       if (this.front) {
-        const q = this.front.getContext('2d'), cut = a.mask || b.mask;
+        // Only while the large words show: without them nothing stands in front, and half the drawing is saved.
+        const q = this.front.getContext('2d'), cut = this.words && (a.mask || b.mask);
         if (cut || this.cut) q.clearRect(0, 0, this.front.width, this.front.height);
         this.cut = !!cut; if (cut) front = () => q.drawImage(this.base, 0, 0);
       }
@@ -536,6 +537,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     if (glide) step(now); else if (run) ride(dt, now);
     const gap = scrollY - y;
     if (glide || run || glided) { if (glide || run) y = (glide || run).y; else { y = scrollY; glided = false; } speed = 0; }
+    else if (touch?.mode === 'swipe') { y = scrollY; speed = 0; }
     else if (still || Math.abs(gap) > vh * 6 || (Math.abs(gap) < .3 && Math.abs(speed) < 4)) { y = scrollY; speed = 0; }
     else {
       const k = 2 / (coarse ? .08 : .12), x = k * dt / 1000, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x), t = (speed - k * gap) * dt / 1000;
@@ -559,6 +561,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
         set(statement, '--say', ease(.885, .93, q) * (1 - ease(.9, .955, p))); statement.classList.toggle('on', q > .885);
         set(f.el, '--flood', ease(.92, 1, p)); // the light blue arrives once the white words have left
       }
+      if (!still) f.words = f === arrival ? f.p < .26 : f === dusk && f.p > .52;
       if (f === made && !still) sit(f.p);
       if (f === dusk && !still) { const plate = $('.plate', f.el); set(plate, '--rise', 10 * (1 - ease(.5, .95, f.p))); set(plate, '--o', ease(.52, .74, f.p)); }
       if (f !== made && !still) reach(f);
@@ -595,15 +598,24 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     }
     return null;
   }
-  function go(to, within) {
+  // flick: how fast the finger left the screen, in pixels a millisecond; done: how much of the way it had already brought
+  // the page. The move goes on from there at the same speed, so a quick swipe is a brisker move than a gentle one.
+  function go(to, within, flick = 0, done = 0) {
     const from = scrollY, at = stops([arrival, made, house, dusk]).reduce((a, s) => Math.abs(s.y - from) < Math.abs(a.y - from) ? s : a);
     // From the closed door to the stair: take time, so the door opens gently.
     const gentle = to.f === arrival && at.f === arrival && Math.min(at.p, to.p) === .3 && Math.max(at.p, to.p) < .6;
     const rise = to.f === arrival && at.f === arrival && to.p === 1;
     const build = to.f === made && at.f === made && through(made.el) <= ENDS.s + .002 ? { a: paceAt(through(made.el) / ENDS.s), b: paceAt(to.p) } : null;
-    const time = within || (build ? 1200 + 5900 * Math.abs(build.b - build.a) / PACE[400] : gentle ? 3000 : rise ? 2700 : at.f === to.f ? 1350 + 2000 * Math.abs(to.p - at.p) : 2400);
+    let time = within || (build ? 1200 + 5900 * Math.abs(build.b - build.a) / PACE[400] : gentle ? 3000 : rise ? 2700 : at.f === to.f ? 1350 + 2000 * Math.abs(to.p - at.p) : 2400);
+    time *= (1 - .4 * done) * (1 - .28 * clamp((flick - .5) / 2));
+    let kick = 0;
+    if (flick && to.y !== from) {
+      const b = boxes.get(made.el), i = Math.min(399, Math.floor(clamp(through(made.el) / ENDS.s) * 400));
+      kick = build ? flick / (ENDS.s * (b.h - vh)) * (PACE[i + 1] - PACE[i]) * 400 * time / Math.max(1, Math.abs(build.b - build.a)) : flick * time / Math.abs(to.y - from);
+      kick = Math.min(build ? 1.2 : 2, kick);
+    }
     // Every move answers at once: it gathers speed in the first moments and takes its time to settle.
-    glide = { from, to: to.y, y: from, t: 0, last: 0, time, build, rate: 1, pace: 1, lean: build ? 1.1 : gentle ? 1.35 : 1.55 }; wake();
+    glide = { from, to: to.y, y: from, t: 0, last: 0, time, build, rate: 1, pace: 1, kick, lean: build ? 1.1 : gentle ? 1.35 : 1.55 }; wake();
   }
   function step(now) {
     const g = glide;
@@ -611,7 +623,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
     const dt = g.last ? Math.min(34, now - g.last) : 8; g.last = now;
     g.rate += (g.pace - g.rate) * (1 - Math.exp(-dt / 120)); g.t += dt * g.rate;
     const u = clamp(g.t / g.time), v = 1 - Math.pow(1 - u, g.lean);
-    const e = .5 - .5 * Math.cos(Math.PI * v);
+    let e = .5 - .5 * Math.cos(Math.PI * v); e += g.kick * u * (1 - u) * (1 - u) * (1 - e);
     if (u >= 1) g.y = g.to;
     else if (g.build) { const b = boxes.get(made.el); g.y = b.top + pointAt(g.build.a + (g.build.b - g.build.a) * e) * ENDS.s * (b.h - vh); }
     else g.y = g.from + (g.to - g.from) * e;
@@ -707,20 +719,44 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   }, { passive: false });
 
   let touch = null;
-  addEventListener('touchstart', event => { touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, mode: glide || run ? 'hold' : '' } : null; }, { passive: true });
+  addEventListener('touchstart', event => { touch = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY, mode: glide || run ? 'hold' : '', trace: [] } : null; }, { passive: true });
   addEventListener('touchmove', event => {
     if (still || !touch || event.touches.length > 1 || !event.cancelable) return;
     const dy = touch.y - event.touches[0].clientY, dx = touch.x - event.touches[0].clientX;
     if (!touch.mode) {
       if (Math.hypot(dx, dy) < 5) return;
       touch.to = Math.abs(dy) > Math.abs(dx) ? target(Math.sign(dy)) : null;
-      touch.mode = touch.to ? 'swipe' : 'free';
+      touch.mode = touch.to ? 'swipe' : 'free'; touch.dir = Math.sign(dy); touch.from = scrollY; touch.slack = dy;
     }
     if (touch.mode === 'free') return;
     event.preventDefault();
     if (touch.mode === 'hold' && !touch.to && !touch.sent && Math.abs(dy) > 22) { touch.sent = true; if (glide || run) push(Math.sign(dy)); else { const to = target(Math.sign(dy)); if (to) go(to); } }
-    if (touch.mode === 'swipe' && Math.abs(dy) > 22) { touch.mode = 'hold'; go(touch.to); }
+    if (touch.mode !== 'swipe') return;
+    // The page goes with the finger, as far as the next scene.
+    const way = Math.abs(touch.to.y - touch.from); touch.way = clamp((dy - touch.slack) * touch.dir, 0, way);
+    touch.trace.push([event.timeStamp, dy]); while (event.timeStamp - touch.trace[0][0] > 90) touch.trace.shift();
+    scrollTo({ top: touch.from + touch.dir * touch.way, behavior: 'instant' });
   }, { passive: false });
+  const lift = event => {
+    const t = touch; if (event.touches.length) return;
+    touch = null;
+    if (t?.mode !== 'swipe') return;
+    const [a, b] = [t.trace[0], t.trace.at(-1)], resting = event.timeStamp - (b?.[0] ?? 0) > 80;
+    const flick = !resting && b[0] > a[0] ? Math.max(0, (b[1] - a[1]) * t.dir / (b[0] - a[0])) : 0, way = t.way || 0, long = Math.abs(t.to.y - t.from);
+    if (way > 16 || flick > .2) { y = scrollY; go(t.to, 0, flick, long ? way / long : 0); return; }
+    // Hardly moved: back to where it was.
+    if (way > 0) go({ ...t.to, y: t.from }, 420);
+  };
+  addEventListener('touchend', lift, { passive: true }); addEventListener('touchcancel', lift, { passive: true });
+  // A long swipe from a part that scrolls freely can run out in the middle of a film: it then settles at the next scene.
+  let before = scrollY, heading = 0;
+  addEventListener('scroll', () => { if (scrollY !== before) heading = Math.sign(scrollY - before); before = scrollY; }, { passive: true });
+  if (coarse && !still) addEventListener('scrollend', () => {
+    if (glide || run || touch || !heading) return;
+    const inside = films.some(f => { const b = boxes.get(f.el); return scrollY > b.top + 4 && scrollY < b.top + b.h - vh - 4; });
+    if (!inside || stops([arrival, made, house, dusk]).some(s => Math.abs(s.y - scrollY) < 5)) return;
+    const to = target(heading); if (to) go(to);
+  });
 
   addEventListener('keydown', event => {
     if (still || event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey) return;

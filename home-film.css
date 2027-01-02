@@ -296,3 +296,12 @@ html:not(.still) .opening>.trust{width:fit-content;padding:clamp(10px,.8vw,15px)
 /* Phones: the company's words are small enough for the whole building to stand under them on one screen. */
 @media(max-aspect-ratio:9999/10000) and (max-width:700px){html:not(.still) .story{padding-top:calc(var(--head) + 18px);font-size:clamp(15px,2.05svh,18px);line-height:1.45}.story h2{font-size:clamp(23px,min(8.5vw,3.55svh),36px);line-height:1.08}[dir=rtl] .story h2{line-height:1.28}.story .lead{font-size:1em;line-height:1.45}.story .intro>*+*,.story>*+*{margin-top:.75em}
  .scope p{font-size:14px}.scope ul{font-size:clamp(16px,min(5.4vw,2.35svh),22px);line-height:1.5;letter-spacing:-.02em;margin-top:.15em}html:not(.still) .story>.panel{padding-top:4px}}
+/* Phones: on the first and last screen everything stands on one grid. The glass reaches from edge to edge, the two buttons
+   share the row with the WhatsApp button, and every gap is the same. */
+@media(max-aspect-ratio:9999/10000) and (max-width:700px){
+ html:not(.still) :is(.opening,.closing){--side:16px;--chat:56px;--even:10px;inset-inline:var(--side);bottom:calc(16px + env(safe-area-inset-bottom));gap:var(--even);align-items:stretch}
+ html:not(.still) :is(.opening,.closing)>.pane{width:auto;max-width:none}
+ html:not(.still) :is(.opening,.closing) .actions{display:flex;flex-wrap:nowrap;gap:var(--even);max-width:none;margin-inline-end:calc(var(--chat) + var(--even))}
+ html:not(.still) :is(.opening,.closing) .btn{flex:1 1 auto;min-width:0;height:var(--chat);min-height:0;padding:0 6px;justify-content:center;text-align:center;white-space:nowrap;font-size:clamp(12px,3.65vw,16px)}
+}
+@media(max-aspect-ratio:9999/10000) and (max-width:350px){html:not(.still) :is(.opening,.closing){--side:10px;--chat:48px;--even:8px}[dir=rtl] .chat{left:10px}}

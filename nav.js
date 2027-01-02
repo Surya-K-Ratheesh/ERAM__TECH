@@ -4,6 +4,13 @@
   if (!bar || !nav || !pill) return;
   const root = document.documentElement, calm = matchMedia('(prefers-reduced-motion: reduce)'), coarse = matchMedia('(pointer:coarse)').matches;
 
+  // The company name in the footer rises once, when it comes into view.
+  const name = document.querySelector('.foot-name');
+  if (name && window.IntersectionObserver && !calm.matches && !root.classList.contains('still')) {
+    name.classList.add('low');
+    new IntersectionObserver((seen, watch) => { if (seen.some(s => s.isIntersecting)) { watch.disconnect(); name.classList.add('up'); } }, { threshold: .25 }).observe(name);
+  }
+
   // Liquid glass: the rim of a box bends what is behind it. Chromium can draw that; others keep the plain glass of the style sheet.
   const NS = 'http://www.w3.org/2000/svg', lenses = new Map();
   window.eramLens = function ({ el: box, rim: deep, looks }, name) {
