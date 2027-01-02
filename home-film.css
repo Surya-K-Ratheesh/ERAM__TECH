@@ -251,7 +251,7 @@ html.lite:not(.still) .pane{-webkit-backdrop-filter:none!important;backdrop-filt
 /* Phones: the words of a scene are one slim bar of clear glass, in a row with the WhatsApp button, so the scene stays in view.
    The sentence is left to screen readers; the page behind the button tells more. --low follows the phone's own toolbar. */
 @media(max-aspect-ratio:9999/10000) and (max-width:700px){
- html:not(.still) :is(#arrival,#dusk) .caption.pane{--gap:6px;--cta:#ffffff14;--line:#ffffff6b;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:10px;row-gap:3px;inset-inline:16px 82px;width:auto;max-width:none;height:56px;padding:0;padding-inline:18px var(--gap);bottom:calc(max(16px,env(safe-area-inset-bottom)) - var(--low,0px))}
+ html:not(.still) :is(#arrival,#dusk) .caption.pane{--gap:6px;--cta:#ffffff14;--line:#ffffff6b;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;align-content:center;align-items:center;column-gap:10px;row-gap:3px;inset-inline:16px 82px;width:auto;max-width:none;height:56px;padding:0;padding-inline:18px var(--gap);bottom:calc(16px + env(safe-area-inset-bottom) - var(--low,0px))}
  html:not(.still) :is(#arrival,#dusk) .caption.pane h2{margin:0;font-size:16px;font-weight:600;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
  html:not(.still) :is(#arrival,#dusk) .caption.pane .brief{display:block;grid-row:2;font-size:12.5px;font-weight:500;line-height:1.2;white-space:nowrap}
  html:not(.still) :is(#arrival,#dusk) .caption.pane p,html:not(.still) :is(#arrival,#dusk) .caption.pane .full{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
@@ -269,3 +269,18 @@ html.lite:not(.still) .pane{-webkit-backdrop-filter:none!important;backdrop-filt
 }
 .brief,.see-more{display:none}
 @media(max-width:350px){html:not(.still) :is(#arrival,#dusk) .caption.pane{height:48px;--gap:4px;inset-inline:10px 66px;padding-inline-start:14px}html:not(.still) :is(#arrival,#dusk) .caption.pane .btn{min-height:40px;padding:0 12px}html:not(.still) :is(#arrival,#dusk) .caption.pane h2{font-size:15px}html:not(.still) :is(#arrival,#dusk) .caption.pane .brief{font-size:12px}}
+/* The first words: a small piece of glass with the years of trust and what the company does. */
+.trust b{display:block;font-weight:600;font-size:clamp(17px,1.35vw,24px);line-height:1.2;letter-spacing:-.01em}.trust span{display:block;margin-top:.3em;font-size:clamp(13px,.95vw,17px);line-height:1.3}
+html:not(.still) .opening>.trust{width:fit-content;padding:clamp(10px,.8vw,15px) clamp(16px,1.3vw,24px)}
+@media(max-width:480px){.opening>.trust b{font-size:16px}.opening>.trust span{font-size:12.5px;margin-top:3px}}
+/* Phones: the workshop photo stands whole under the navbar, and its words fit below it on the same screen. */
+@media(max-aspect-ratio:9999/10000) and (max-width:700px){
+ html:not(.still) .track{background:var(--day);border-radius:var(--r) var(--r) 0 0}
+ html:not(.still) .track .stage{height:calc(var(--head) + 4px + min(60vw,var(--photo,34svh)))}
+ html:not(.still) .track .view{inset:calc(var(--head) + 4px) 16px 0;border-radius:var(--r)}
+ html:not(.still) .shop{display:flex;flex-direction:column;box-sizing:border-box;min-height:calc(100svh - var(--head) - 4px - min(60vw,var(--photo,34svh)));padding-top:20px;padding-bottom:calc(21px + env(safe-area-inset-bottom));font-size:clamp(14px,3.95vw,17px);line-height:1.5;background:var(--day)}
+ html:not(.still) .shop>*+*{margin-top:.85em}html:not(.still) .shop h2{font-size:clamp(22px,6.9vw,34px);letter-spacing:-.035em;max-width:none}html:not(.still) .shop strong{font-size:1.08em}
+ html:not(.still) .shop .actions{margin-top:auto;padding-top:14px;flex-wrap:nowrap;gap:8px;padding-inline-end:64px}html:not(.still) .shop .btn{min-height:46px;padding:0 clamp(9px,3.1vw,15px);font-size:clamp(12px,3.45vw,15px)}
+}
+.shop p{text-wrap:pretty}@media(max-aspect-ratio:9999/10000) and (max-height:690px){.house{--photo:29svh}}
+@media(max-width:340px) and (max-height:620px){.house{--photo:22svh}}

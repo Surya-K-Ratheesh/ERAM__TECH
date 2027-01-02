@@ -3,7 +3,7 @@
    things inside plus that gap, so the two curves run parallel. */
 @font-face{font-family:'Mona Sans';font-weight:200 900;font-stretch:75% 125%;font-display:swap;src:url(/assets/fonts/mona-sans-latin.woff2) format('woff2')}
 @font-face{font-family:Alexandria;src:url(/assets/fonts/alexandria-arabic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
-:root{--head:94px;--edge:clamp(12px,1.9vw,36px);--gap:14px;--bar:70px;--in:10px;--item:50px;--item-r:16px}
+:root{--head:82px;--edge:clamp(12px,1.9vw,36px);--gap:12px;--bar:58px;--in:8px;--item:42px;--item-r:14px}
 .site-header{--ink-on:#162e4b;position:fixed;z-index:50;top:var(--gap);left:var(--edge);right:var(--edge);height:var(--bar);max-width:1640px;margin-inline:auto;color:var(--ink-on);border-radius:calc(var(--item-r) + var(--in));box-shadow:0 18px 44px -14px #0a152659,0 2px 8px #0a15261f;font-family:'Mona Sans',Alexandria,sans-serif;font-stretch:118%}
 /* Pages without films keep the bar's place at the top of the page. */
 .site-header.solid{--frost:1;position:sticky;left:auto;right:auto;width:calc(100% - var(--edge)*2);margin:var(--gap) auto calc(var(--head) - var(--gap) - var(--bar));box-shadow:0 18px 44px -18px #0a152640,0 2px 8px #0a152614}
@@ -15,24 +15,24 @@
 .pure,.glass{position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 .pure{background-color:#ffffff1c;transition:background-color .5s;-webkit-backdrop-filter:blur(1.5px) saturate(1.25) brightness(1.03);backdrop-filter:blur(1.5px) saturate(1.25) brightness(1.03)}.on-dark .pure{background-color:#0a152652}
 .site-header::before,.site-header::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
-.site-header::before{background:radial-gradient(ellipse 300px 130% at 120px 50%,#ffffffa8,#ffffff6b 60%,#fff0),linear-gradient(#ffffff73,#ffffff4d 45%,#ffffff70);opacity:var(--frost,0)}
+.site-header::before{background:radial-gradient(ellipse 260px 130% at 104px 50%,#ffffffa8,#ffffff6b 60%,#fff0),linear-gradient(#ffffff73,#ffffff4d 45%,#ffffff70);opacity:var(--frost,0)}
 /* The bar's own end turns to white glass under the logo and melts into the clear part. */
-.pure::before{--end:232px;content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#fffffff5 var(--end),#ffffffe0 calc(var(--end) + 18px*var(--melt,1)),#ffffffa8 calc(var(--end) + 42px*var(--melt,1)),#ffffff57 calc(var(--end) + 70px*var(--melt,1)),#ffffff1c calc(var(--end) + 98px*var(--melt,1)),#fff0 calc(var(--end) + 128px*var(--melt,1)))}
+.pure::before{--end:200px;content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(90deg,#fffffff5 var(--end),#ffffffe0 calc(var(--end) + 18px*var(--melt,1)),#ffffffa8 calc(var(--end) + 42px*var(--melt,1)),#ffffff57 calc(var(--end) + 70px*var(--melt,1)),#ffffff1c calc(var(--end) + 98px*var(--melt,1)),#fff0 calc(var(--end) + 128px*var(--melt,1)))}
 .glass{background:#ffffff73;opacity:var(--frost,0);-webkit-backdrop-filter:blur(7px) saturate(1.7) brightness(1.12);backdrop-filter:blur(7px) saturate(1.7) brightness(1.12);box-shadow:inset 0 9px 14px -8px #ffffffa6,inset 0 -10px 16px -9px #ffffff8c,inset 14px 0 18px -14px #ffffff99,inset -14px 0 18px -14px #ffffff99}
 /* light caught on the rim */
 .site-header::after{box-shadow:inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px #ffffffb3,inset 0 0 0 1px #ffffff4d;background:linear-gradient(100deg,#ffffff38,#fff0 16% 84%,#ffffff2e)}
 .lens{position:absolute}
 
-.site-header .header-inner{position:relative;z-index:2;display:flex;align-items:center;gap:var(--in);width:auto;max-width:none;height:100%;min-height:0;margin:0;padding:0 var(--in) 0 24px;direction:ltr}
-.site-header .brand{flex:none;display:flex;align-items:center;height:var(--item);min-height:44px;margin-inline-end:auto}
-.site-header .brand img{display:block;width:190px;max-width:none;height:auto}
+.site-header .header-inner{position:relative;z-index:2;display:flex;align-items:center;gap:var(--in);width:auto;max-width:none;height:100%;min-height:0;margin:0;padding:0 var(--in) 0 20px;direction:ltr}
+.site-header .brand{flex:none;display:flex;align-items:center;height:var(--item);min-height:0;margin-inline-end:auto}
+.site-header .brand img{display:block;width:162px;max-width:none;height:auto}
 .site-header .site-nav{display:flex;align-items:center;gap:2px;width:auto;margin:0;padding:0;border:0}
-.site-header .site-nav a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:var(--item);min-height:0;margin:0;padding:0 clamp(12px,1.25vw,22px);border:0;border-radius:var(--item-r);background:none;color:var(--ink-on);font-size:15px;font-weight:560;line-height:1.4;letter-spacing:0;word-spacing:.07em;text-decoration:none;white-space:nowrap;transition:background .22s,color .4s}
+.site-header .site-nav a{box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;height:var(--item);min-height:0;margin:0;padding:0 clamp(12px,1.25vw,22px);border:0;border-radius:var(--item-r);background:none;color:var(--ink-on);font-size:14px;font-weight:560;line-height:1.4;letter-spacing:0;word-spacing:.07em;text-decoration:none;white-space:nowrap;transition:background .22s,color .4s}
 .on-dark .site-nav a:not(.nav-contact){text-shadow:0 0 10px #0a152699}
 @media(hover:hover){.site-header .site-nav a:not(.nav-contact,[aria-current=page],.active):hover{background:#ffffff66}.clear.on-dark .site-nav a:not(.nav-contact,[aria-current=page]):hover{background:#ffffff33}}
-.site-header .site-nav .nav-contact{margin-left:clamp(4px,1.1vw,18px);padding:0 22px;background:#c51e2e;color:#fff;font-weight:640;box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 1px #ffffff40,0 6px 16px -4px #9e152459}
+.site-header .site-nav .nav-contact{margin-left:clamp(4px,1.1vw,18px);padding:0 19px;background:#c51e2e;color:#fff;font-weight:640;box-shadow:inset 0 1px 1px #ffffff8c,inset 0 -1px 1px #ffffff40,0 6px 16px -4px #9e152459}
 .site-header .site-nav .nav-contact:hover,.site-header .site-nav .nav-contact[aria-current=page]{background:#a81524}
-.site-header .language-switch{box-sizing:border-box;flex:none;position:static;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--item);min-height:0;margin:0;padding:0 16px;border:1px solid color-mix(in srgb,var(--ink-on) 45%,transparent);border-radius:var(--item-r);color:var(--ink-on);background:#ffffff40;font:560 14.5px/1.4 'Mona Sans',Alexandria,sans-serif;font-stretch:118%;letter-spacing:0;white-space:nowrap;cursor:pointer;transition:background .22s,color .4s,border-color .4s}
+.site-header .language-switch{box-sizing:border-box;flex:none;position:static;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:var(--item);min-height:0;margin:0;padding:0 14px;border:1px solid color-mix(in srgb,var(--ink-on) 45%,transparent);border-radius:var(--item-r);color:var(--ink-on);background:#ffffff40;font:560 13.5px/1.4 'Mona Sans',Alexandria,sans-serif;font-stretch:118%;letter-spacing:0;white-space:nowrap;cursor:pointer;transition:background .22s,color .4s,border-color .4s}
 .clear .language-switch{background:#ffffff1f}
 .site-header .language-switch::before{content:"";width:17px;height:17px;border:1px solid;border-radius:50%;background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,radial-gradient(ellipse 27% 53%,transparent 76%,currentColor 80% 95%,transparent 100%)}
 .site-header .language-switch:is(:active,:focus-visible){background:#283c58;color:#fff}@media(hover:hover){.site-header .language-switch:hover{background:#283c58;color:#fff}}
@@ -46,22 +46,22 @@ html[dir=rtl] body .site-header .language-switch{font-family:'Mona Sans',Alexand
 .clear .pill{background:#ffffff4d;box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #ffffff73,0 4px 14px #112e511f}
 .clear.on-dark .pill{background:#ffffff26;box-shadow:inset 0 1px 1px #ffffff8c,inset 0 0 0 1px #ffffff40}
 
-@media(max-width:1000px){.site-header .header-inner{padding-left:20px}.pure::before{--end:170px;--melt:.55}.site-header .brand img{width:142px}.site-header .site-nav a:not(.nav-contact){padding-inline:9px}.site-header .site-nav .nav-contact{padding-inline:16px}}
-@media(max-width:880px){.site-header .header-inner{padding-left:16px}.site-header .brand img{width:136px}.site-header .site-nav a{font-size:14px}.site-header .site-nav a:not(.nav-contact){padding-inline:7px}.site-header .site-nav .nav-contact,.site-header .language-switch{padding-inline:12px}}
+@media(max-width:1000px){.site-header .header-inner{padding-left:20px}.pure::before{--end:156px;--melt:.55}.site-header .brand img{width:130px}.site-header .site-nav a:not(.nav-contact){padding-inline:9px}.site-header .site-nav .nav-contact{padding-inline:16px}}
+@media(max-width:880px){.site-header .header-inner{padding-left:16px}.site-header .brand img{width:124px}.site-header .site-nav a{font-size:13.5px}.site-header .site-nav a:not(.nav-contact){padding-inline:7px}.site-header .site-nav .nav-contact,.site-header .language-switch{padding-inline:12px}}
 /* Phones: the logo and language on one row, the five links on the next, with the same gap around and between. */
 @media(max-width:760px){
- :root{--head:120px;--edge:8px;--gap:8px;--bar:106px;--in:6px;--item:44px}
+ :root{--head:103px;--edge:8px;--gap:8px;--bar:89px;--in:5px;--item:37px;--item-r:13px}
  .site-header .header-inner{flex-wrap:wrap;gap:var(--in) 0;align-content:center;padding:0 var(--in)}
- .site-header .language-switch{padding:0 16px}.site-header .brand{order:1;margin-left:8px}.site-header .brand img{width:146px}
+ .site-header .language-switch{padding:0 13px;font-size:13px}.site-header .brand{order:1;margin-left:8px}.site-header .brand img{width:124px}
  .site-header .language-switch{order:2}
- .pure::before{--end:180px;bottom:auto;height:62px;border-radius:calc(var(--item-r) + var(--in)) 0 0 0;-webkit-mask:linear-gradient(#000 66%,#0000);mask:linear-gradient(#000 66%,#0000)}
+ .pure::before{--end:154px;bottom:auto;height:54px;border-radius:calc(var(--item-r) + var(--in)) 0 0 0;-webkit-mask:linear-gradient(#000 66%,#0000);mask:linear-gradient(#000 66%,#0000)}
  .site-header .site-nav{order:3;width:100%;justify-content:space-between;gap:0}
- .site-header .site-nav a{font-size:clamp(11.5px,3.05vw,14px)}.site-header .site-nav a:not(.nav-contact){padding-inline:clamp(3px,7vw - 19px,16px)}
+ .site-header .site-nav a{font-size:clamp(11.5px,3vw,13.5px)}.site-header .site-nav a:not(.nav-contact){padding-inline:clamp(3px,7vw - 19px,16px)}
  .site-header .site-nav .nav-contact{margin:0;padding:0 clamp(6px,2vw,12px)}
 }
-@media(max-width:360px){:root{--edge:5px}.pure::before{--end:170px;--melt:.32}}
+@media(max-width:360px){:root{--edge:5px}.pure::before{--end:146px;--melt:.32}}
 @media(max-width:340px){html:not([dir=rtl]) .site-header .site-nav a{font-size:11px;font-stretch:108%}}
-@media(max-height:560px) and (min-width:761px){:root{--head:64px;--gap:6px;--bar:54px;--in:5px;--item:44px;--item-r:14px}.site-header .brand img{width:142px}}
+@media(max-height:560px) and (min-width:761px){:root{--head:57px;--gap:6px;--bar:48px;--in:5px;--item:38px;--item-r:13px}.site-header .brand img{width:126px}}
 
 html[dir=rtl] .whatsapp-chat{right:auto;left:max(16px,env(safe-area-inset-left))} /* the same side as on the home page */
 
@@ -91,3 +91,5 @@ html.turn.to-ar::view-transition-new(root){-webkit-mask-image:linear-gradient(27
 /* On devices that struggle (.lite, set by home-film.js) the glass bends nothing behind it. */
 .lite .pure{-webkit-backdrop-filter:saturate(1.25)!important;backdrop-filter:saturate(1.25)!important}.lite .glass{-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
 @media(pointer:coarse){.pure{-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* The bar is slim, but a finger still finds its links: each takes the gap around it too. */
+@media(pointer:coarse){.site-header :is(.site-nav a,.language-switch){position:relative}.site-header :is(.site-nav a,.language-switch)::after{content:"";position:absolute;inset:-4px 0}}
