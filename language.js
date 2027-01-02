@@ -503,7 +503,7 @@
     '3D unavailable. View the installation photos below.': 'العرض ثلاثي الأبعاد غير متاح. شاهد صور التركيب أدناه.',
     'Tell us about the scope, location and requirements.': 'أخبرنا عن نطاق المشروع وموقعه ومتطلباته.',
     'Eram Tech home': 'إرم التقنية، الصفحة الرئيسية',
-    'Eram Tech Aluminium Solutions': 'إرم التقنية لحلول الألمنيوم',
+    'Eram Tech Aluminum Solutions': 'إرم التقنية لحلول الألمنيوم',
     'Primary navigation': 'القائمة الرئيسية',
     'Explore the entrance': 'استكشف المدخل',
     'Explore the door': 'استكشف الباب',
