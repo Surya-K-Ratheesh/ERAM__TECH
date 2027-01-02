@@ -246,3 +246,5 @@ html:not(.still) .btn.pane{border-color:#0000}html:not(.still) .btn.pane:hover{b
 /* On devices that struggle, home-film.js sets .lite: the glass keeps its tint and edge, and leaves the picture behind it alone. */
 html.lite:not(.still) .pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 /* Changing language: a soft sweep in the direction the new language is read. */
+/* On phones the clear glass is exactly that: no blur to work out again on every refresh of the film behind it. */
+@media(pointer:coarse){html:not(.still) .pane{-webkit-backdrop-filter:none;backdrop-filter:none}}

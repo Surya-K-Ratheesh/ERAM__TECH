@@ -44,12 +44,24 @@ test('defer offscreen images and keep the homepage cover high priority', () => {
         // Some films have unevenly spaced frames; the page reads their times from this file.
         const times = motion.filmTimes[film.dataset.film]?.[size];
         if (times) assert.equal(times.length,count);
-        for (let i=0;i<count;i++) {
-          const name = 'assets/film/'+size+'/'+film.dataset.film+String(i).padStart(3,'0');
-          assert.ok(fs.existsSync(name+'.avif'),name);
-          const t = times ? times[i] : i/(count-1);
-          if (t>=from && t<=to) assert.ok(fs.existsSync(name+'_m.webp'),name+' mask');
+        // The frames come in packs, each with a list of what it holds (see load() in home-film.js).
+        const dir = 'assets/film/'+size+'/', key = film.dataset.film, have = new Set();
+        const starts = motion.filmPacks[size][key];
+        for (let n=0;n<=starts.length;n++) {
+          const pack = fs.readFileSync(dir+key+'-'+n+'.pack'), end = 4+pack.readUInt32LE(0);
+          const list = JSON.parse(pack.subarray(4,end));
+          assert.equal(list.reduce((sum,f) => sum+f[1],end),pack.length);
+          if (n) assert.equal(Number(list[0][0].slice(1,4)),starts[n-1]);
+          list.forEach(f => have.add(f[0]));
         }
+        for (let i=0;i<count;i++) {
+          const name = key+String(i).padStart(3,'0');
+          assert.ok(have.has(name+'.avif'),name);
+          const t = times ? times[i] : i/(count-1);
+          if (t>=from && t<=to) assert.ok(have.has(name+'_m.webp'),name+' mask');
+        }
+        // With reduced motion only one frame is shown, from a file of its own.
+        assert.ok(fs.existsSync(dir+key+String(key==='a' ? 0 : count-1).padStart(3,'0')+'.avif'));
       }
     }
     for (const img of doc.querySelectorAll('img[src]:not(header img):not([fetchpriority=high])')) {

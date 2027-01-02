@@ -90,3 +90,4 @@ html.turn.to-ar::view-transition-new(root){-webkit-mask-image:linear-gradient(27
 @keyframes turn-ar{from{-webkit-mask-position:0 0;mask-position:0 0}to{-webkit-mask-position:100% 0;mask-position:100% 0}}
 /* On devices that struggle (.lite, set by home-film.js) the glass bends nothing behind it. */
 .lite .pure{-webkit-backdrop-filter:saturate(1.25)!important;backdrop-filter:saturate(1.25)!important}.lite .glass{-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+@media(pointer:coarse){.pure{-webkit-backdrop-filter:none;backdrop-filter:none}}

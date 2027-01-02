@@ -25,7 +25,7 @@ function publish(dir = '.') {
       continue;
     }
     if (!entry.isFile() || sensitive.test(file)) continue;
-    if (!/\.(html|js|css|jpeg|jpg|webp|png|avif|svg|ico|ttf|woff2?|webmanifest|webm|mp4|glb|hdr)$/.test(file)
+    if (!/\.(html|js|css|jpeg|jpg|webp|png|avif|svg|ico|ttf|woff2?|webmanifest|webm|mp4|glb|hdr|pack)$/.test(file)
         && !['robots.txt','sitemap.xml','assets/vendor/three/LICENSE',
           'assets/fonts/dm-sans-license.txt','assets/fonts/alexandria-license.txt','assets/fonts/mona-sans-license.txt','assets/fonts/italiana-license.txt'].includes(file)) continue;
     const data = fs.readFileSync(file);

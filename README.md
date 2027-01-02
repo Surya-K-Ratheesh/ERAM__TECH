@@ -46,3 +46,4 @@ Run `python -m http.server 3000 --bind 127.0.0.1` from the repository root, then
 - `tests/responsive.cjs` checks routes, image proportions, internal links and mobile navigation using Playwright and installed Microsoft Edge. Set `PLAYWRIGHT_PATH` if Playwright is outside the default module path.
 
 `film-decode.js` is a worker that decodes the film pictures, and shrinks them on slower devices, so scrolling never waits for it. Raise its `?v=` in `home-film.js` when it changes.
+- The film frames are stored in packs (`assets/film/*/a-0.pack` and so on): a list of names and sizes, then the files. The first pack holds frames from the whole film. `window.filmPacks` in `home-film-motion.js` gives the first frame of every other pack. Film and font files are cached for a year, so raise the `?v=` in `home-film.js` when a pack changes.

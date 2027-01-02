@@ -41,37 +41,60 @@ void main() {
   if (bare > 0.) { vec3 ground = vec3(.804, .886, .961); w = mix(w, step(distance(texture(b, pb).rgb, ground), distance(texture(a, pa).rgb, ground)), bare); }
   // Beside a moving edge only one of the two frames shows what is there: use that one.
   if (!parts && most > 0.) { float only = chart(mid).b, near = smoothstep(0., .2, min(u, 1. - u)); w = mix(w, smoothstep(.1, .9, only), smoothstep(.15, .45, abs(only - .5)) * near); }
-  vec3 c = mix(crisp(a, pa), crisp(b, pb), w);
+  // Motion blur grows in gently from the still picture. Where it is complete, the sharp picture is not needed at all.
+  float soft = most > 0. ? smoothstep(.03, .3, shutter) : 0.; vec3 c = vec3(0.);
+  if (soft < 1.) c = mix(crisp(a, pa), crisp(b, pb), w);
   // Two blended pictures are a touch softer than one: give back what the blend took away.
-  if (!parts && most > 0. && lite < .5) {
+  if (!parts && most > 0. && lite < .5 && soft < 1.) {
     vec2 z = 1. / vec2(textureSize(a, 0)); vec3 ring = vec3(0.);
     for (int k = 0; k < 4; k++) { vec2 d = z * vec2(k < 2 ? -1. : 1., (k & 1) == 0 ? -1. : 1.); ring += mix(texture(a, pa + d).rgb, texture(b, pb + d).rgb, w); }
     c = clamp(c + (c - ring * .25) * .16 * smoothstep(0., .2, min(u, 1. - u)), 0., 1.);
   }
-  // Motion blur grows in gently from the still picture.
-  float soft = most > 0. ? smoothstep(.03, .3, shutter) : 0.;
-  if (soft > 0.) { vec3 s = vec3(0.); for (int k = -3; k <= 3; k++) { vec2 d = f * shutter * float(k) / 6.; s += mix(texture(a, pa + d).rgb, texture(b, pb + d).rgb, w); } c = mix(c, s / 7., soft); }
+  if (soft > 0.) { vec3 s = vec3(0.); int n = lite > .5 ? 2 : 3; for (int k = -n; k <= n; k++) { vec2 d = f * shutter * float(k) / float(2 * n); s += mix(texture(a, pa + d).rgb, texture(b, pb + d).rgb, w); } c = mix(c, s / float(2 * n + 1), soft); }
   float m = cut ? mix(texture(ma, pa).a, texture(mb, pb).a, w) : 1.;
   // At rest in a scene, its large still takes over from the film frame. While the camera is still settling, the still
   // moves along with the film, so the two pictures always lie exactly on top of each other.
   if (rest > 0.) { vec2 ph = most > 0. ? mid + (ahead - .5) * f : here; float k = rest * inside(ph); c = mix(c, crisp(hi, ph), k); if (cut) m = mix(m, texture(hm, ph).a, k); }
-  o = vec4(c * m, m);
+  o = vec4(c, m);
 }`;
+  // Shows a finished picture: whole, or only what stands in front of the large words.
+  const SHOW = `#version 300 es
+precision highp float; out vec4 o; uniform sampler2D done; uniform bool cut;
+void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? vec4(c.rgb * c.a, c.a) : vec4(c.rgb, 1.); }`;
   class Painter {
     constructor(canvas) {
       const gl = this.gl = canvas.getContext('webgl2', { alpha: true, antialias: false, depth: false, stencil: false });
       if (!gl) throw Error('No WebGL');
       this.canvas = canvas;
-      const program = gl.createProgram();
-      for (const [type, source] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, FRAGMENT]]) { const s = gl.createShader(type); gl.shaderSource(s, source); gl.compileShader(s); gl.attachShader(program, s); }
-      gl.linkProgram(program);
-      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
-      gl.useProgram(program);
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
-      const corner = gl.getAttribLocation(program, 'corner'); gl.enableVertexAttribArray(corner); gl.vertexAttribPointer(corner, 2, gl.FLOAT, false, 0, 0);
-      this.u = {}; for (const n of ['a', 'b', 'flow', 'ma', 'mb', 'hi', 'hm', 'rest', 'ahead', 'lite', 'u', 'most', 'shutter', 'zoom', 'cut', 'parts']) this.u[n] = gl.getUniformLocation(program, n);
-      ['a', 'b', 'flow', 'ma', 'mb', 'hi', 'hm'].forEach((n, i) => gl.uniform1i(this.u[n], i));
+      // Preparing the programs takes a phone a moment. It happens in the background; ready() tells when it is over.
+      this.later = gl.getExtension('KHR_parallel_shader_compile');
+      const build = source => { const p = gl.createProgram(); for (const [type, text] of [[gl.VERTEX_SHADER, VERTEX], [gl.FRAGMENT_SHADER, source]]) { const s = gl.createShader(type); gl.shaderSource(s, text); gl.compileShader(s); gl.attachShader(p, s); } gl.bindAttribLocation(p, 0, 'corner'); gl.linkProgram(p); return p; };
+      this.main = build(FRAGMENT); this.show = build(SHOW); this.ok = false;
       this.spare = new Map(); this.blank = this.texture(null);
+    }
+    ready() {
+      if (this.ok) return true;
+      const gl = this.gl, both = [this.main, this.show];
+      if (this.later && !both.every(p => gl.getProgramParameter(p, this.later.COMPLETION_STATUS_KHR))) return false;
+      for (const p of both) if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p));
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 1, 1]), gl.STATIC_DRAW);
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+      this.cut = gl.getUniformLocation(this.show, 'cut'); gl.useProgram(this.show); gl.uniform1i(gl.getUniformLocation(this.show, 'done'), 0);
+      gl.useProgram(this.main); this.u = {}; for (const n of ['a', 'b', 'flow', 'ma', 'mb', 'hi', 'hm', 'rest', 'ahead', 'lite', 'u', 'most', 'shutter', 'zoom', 'cut', 'parts']) this.u[n] = gl.getUniformLocation(this.main, n);
+      ['a', 'b', 'flow', 'ma', 'mb', 'hi', 'hm'].forEach((n, i) => gl.uniform1i(this.u[n], i));
+      return this.ok = true;
+    }
+    // A picture of the canvas's size to draw into, kept for the next time.
+    sheet() {
+      const gl = this.gl, { width: w, height: h } = this.canvas, id = w + 'x' + h, sheets = this.sheets ??= new Map();
+      let s = sheets.get(id);
+      if (!s) {
+        if (sheets.size > 1) for (const [k, v] of sheets) { gl.deleteTexture(v.t); gl.deleteFramebuffer(v.f); sheets.delete(k); break; }
+        s = { t: gl.createTexture(), f: gl.createFramebuffer() }; gl.activeTexture(gl.TEXTURE7); gl.bindTexture(gl.TEXTURE_2D, s.t);
+        gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA8, w, h); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, s.t, 0); sheets.set(id, s);
+      }
+      return s;
     }
     texture(image) {
       const gl = this.gl, size = image ? image.width + 'x' + image.height : '', used = this.spare.get(size)?.pop(), t = used || gl.createTexture();
@@ -92,11 +115,17 @@ void main() {
       if (!this.spare.has(t.size)) this.spare.set(t.size, []);
       const list = this.spare.get(t.size); if (list.length < 8) list.push(t); else this.gl.deleteTexture(t);
     }
-    draw(a, b, flow, most, u, shutter, zoom, cut, fine, rest = 0, ahead = 0) {
-      const gl = this.gl;
+    draw(a, b, flow, most, u, shutter, zoom, front, fine, rest = 0, ahead = 0) {
+      const gl = this.gl; gl.useProgram(this.main);
       [a.image, b.image, flow || this.blank, a.mask || this.blank, b.mask || this.blank, fine?.image || this.blank, fine?.mask || a.mask || this.blank].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
-      gl.uniform1f(this.u.rest, fine ? rest : 0); gl.uniform1f(this.u.ahead, ahead); gl.uniform1f(this.u.lite, pace.level ? 1 : 0); gl.uniform1f(this.u.u, u); gl.uniform1f(this.u.most, flow ? most : 0); gl.uniform1f(this.u.shutter, shutter); gl.uniform1f(this.u.zoom, zoom); gl.uniform1i(this.u.cut, cut ? 1 : 0); gl.uniform1i(this.u.parts, this.parts ? 1 : 0);
-      gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.uniform1f(this.u.rest, fine ? rest : 0); gl.uniform1f(this.u.ahead, ahead); gl.uniform1f(this.u.lite, pace.level ? 1 : 0); gl.uniform1f(this.u.u, u); gl.uniform1f(this.u.most, flow ? most : 0); gl.uniform1f(this.u.shutter, shutter); gl.uniform1f(this.u.zoom, zoom); gl.uniform1i(this.u.cut, front ? 1 : 0); gl.uniform1i(this.u.parts, this.parts ? 1 : 0);
+      gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+      if (!front) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); return; }
+      // With something in front of the words the picture is needed twice, but the work is done once.
+      const s = this.sheet(); gl.bindFramebuffer(gl.FRAMEBUFFER, s.f); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(this.show); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, s.t);
+      gl.uniform1i(this.cut, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); front();
+      gl.uniform1i(this.cut, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
   }
 
@@ -169,13 +198,15 @@ void main() {
       this.ready?.forEach(f => this.free(f)); this.small?.forEach(f => this.free(f)); this.queue?.forEach(f => { f.bitmaps.forEach(b => b?.close()); if (f.sent) this.free(f.sent); }); this.fine?.forEach(f => f.tex && this.free(f.tex));
       this.fine = this.tall && this.painter ? FINE[this.key].map(([p, name, cut]) => ({ p, name, cut, in: 0 })) : [];
       this.files = new Map(); this.ready = new Map(); this.small = new Map(); this.queue = []; this.busy = new Set();
-      this.shown = ''; this.v = 0; this.at = null; this.started = false; this.run = {};
+      this.shown = ''; this.v = 0; this.at = null; this.started = this.full = this.rich = false; this.run = {};
       this.size();
     }
     // Match the screen's own pixels, within what the frames can fill.
+    // On an upright screen the film is drawn at its own size while it moves, and at the screen's full size once it rests.
     size() {
       const [w, h, most] = this.tall ? [9, 16, 1080] : [16, 9, 2048];
-      const width = Math.round([1, .75, .55][pace.level] * Math.min(most, Math.max(640, this.base.clientWidth * Math.min(devicePixelRatio || 1, this.tall ? 3 : 2))) / w) * w;
+      const full = Math.min(most, Math.max(640, this.base.clientWidth * Math.min(devicePixelRatio || 1, this.tall ? 3 : 2)));
+      const width = Math.round((this.tall && !still ? this.rich ? full : Math.min(full, [720, 600, 480][pace.level]) : [1, .75, .55][pace.level] * full) / w) * w;
       for (const c of [this.base, this.front]) if (c && c.width !== width) { c.width = width; c.height = width / w * h; this.shown = ''; }
     }
     free(f) { for (const t of [f.image, f.mask, f.flow]) if (t) this.painter?.done(t); }
@@ -191,35 +222,52 @@ void main() {
     // Coarse to fine, so a fast scroll always has a nearby frame to show.
     load() {
       if (this.started || !open) return;
-      if (!this.tried) { this.tried = true; try { this.painter = new Painter(this.base); this.setup(); } catch { /* Drawn without it. */ } }
+      this.prepare();
       this.started = true;
-      const run = this.run, order = [], seen = new Set();
-      const add = i => { if (i < this.count && !seen.has(i)) { seen.add(i); order.push(i); } };
-      if (still) add(this.rest());
-      else {
-        for (let i = 0; i < 6; i++) add(i);
-        for (const step of [16, 8, 4, 2, 1]) for (let i = 0; i < this.count; i += step) add(i);
-        add(this.count - 1);
-      }
+      const run = this.run, name = i => this.key + String(i).padStart(3, '0');
       const get = async (name, tries = 2) => {
-        try { const r = await fetch(this.dir + name + '?v=11'); if (!r.ok) throw Error(r.status); return await r.blob(); }
-        catch (e) { if (tries) return get(name, tries - 1); throw e; }
+        try { const r = await fetch(this.dir + name + '?v=12'); if (!r.ok) throw Error(r.status); return r; }
+        catch (e) { if (tries) { await new Promise(r => setTimeout(r, 600)); return get(name, tries - 1); } throw e; }
       };
-      const next = async () => {
-        while (order.length && run === this.run) {
-          const i = order.shift(), n = this.key + String(i).padStart(3, '0');
-          try {
-            const [image, mask, flow] = await Promise.all([get(n + '.avif'), this.masked(i) ? get(n + '_m.webp') : null, !still && i < this.count - 1 ? get(n + '_f.webp').catch(() => null) : null]);
-            if (run !== this.run) return;
-            this.files.set(i, { image, mask, flow });
-            wake();
-            if (!still && i % 4 === 0) await this.decode(i, true);
-          } catch { /* A missing frame is skipped; its neighbour is shown. */ }
+      const keep = (i, file) => {
+        if (run !== this.run) return;
+        this.files.set(i, file); wake();
+        if (!still && i % 4 === 0) this.decode(i, true);
+      };
+      if (still) {
+        const i = this.rest(), blob = r => r.blob();
+        Promise.all([get(name(i) + '.avif').then(blob), this.masked(i) ? get(name(i) + '_m.webp').then(blob) : null]).then(([image, mask]) => keep(i, { image, mask, flow: null })).catch(() => { /* The poster stays. */ });
+        return;
+      }
+      // The frames come in packs, which are read while they arrive. The first one holds frames from the whole film, so a
+      // fast scroll always has a nearby one to show. After it comes whatever lies ahead of the place on screen.
+      const starts = window.filmPacks?.[this.tall ? 'tall' : 'wide']?.[this.key] || [], left = starts.map((_, i) => i + 1);
+      const read = async n => {
+        const body = (await get(`${this.key}-${n}.pack`)).body.getReader(), group = {};
+        let data = new Uint8Array(0), list = null, at = 0;
+        for (;;) {
+          const { done, value } = await body.read();
+          if (run !== this.run) { body.cancel().catch(() => {}); return; }
+          if (value) { const rest = data.length - at, more = new Uint8Array(rest + value.length); more.set(data.subarray(at)); more.set(value, rest); data = more; at = 0; }
+          if (!list && data.length >= 4) { const size = new DataView(data.buffer).getUint32(0, true); if (data.length >= 4 + size) { list = JSON.parse(new TextDecoder().decode(data.subarray(4, 4 + size))); at = 4 + size; } }
+          while (list?.length && data.length - at >= list[0][1]) {
+            const [file, size] = list.shift(), i = +file.slice(1, 4), kind = file.endsWith('_m.webp') ? 'mask' : file.endsWith('_f.webp') ? 'flow' : 'image';
+            (group[i] ??= { image: null, mask: null, flow: null })[kind] = new Blob([data.subarray(at, at + size)], { type: kind === 'image' ? 'image/avif' : 'image/webp' }); at += size;
+            if (!list.length || +list[0][0].slice(1, 4) !== i) { keep(i, group[i]); delete group[i]; }
+          }
+          if (done) { if (!list || list.length) throw Error('Cut short'); return; }
         }
       };
-      // The opening loads at full speed; later films load quietly while an earlier one is on screen.
-      for (let k = 0; k < (this.key === 'a' ? 6 : 2); k++) next();
+      const sure = async (n, tries = 2) => { try { await read(n); } catch { if (tries && run === this.run) { await new Promise(r => setTimeout(r, 800)); await sure(n, tries - 1); } } };
+      const next = async () => {
+        while (left.length && run === this.run) {
+          const now = this.place(this.p), to = n => { const a = starts[n - 1], b = starts[n] ?? this.count; return b < now ? (now - b) + 60 : Math.max(0, a - now); };
+          left.sort((a, b) => to(a) - to(b)); await sure(left.shift());
+        }
+      };
+      sure(0).then(() => Promise.all([next(), next()])).then(() => { if (run === this.run) { this.full = true; wake(); } });
     }
+    prepare() { if (!this.tried) { this.tried = true; try { this.painter = new Painter(this.base); this.setup(); } catch { /* Drawn without it. */ } } }
     rest() { return Math.round((this.key === 'a' ? 0 : 1) * (this.count - 1)); }
     // Every fourth frame also stays in memory at half size, for scrolling faster than frames can be decoded.
     async decode(i, small) {
@@ -228,7 +276,7 @@ void main() {
       this.busy.add(id);
       const raw = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
       // A slower device gets pictures of the size it draws: sending them to the GPU is the one cost that grows with their size.
-      const fit = pace.level && worker ? { resizeWidth: Math.min(this.tall ? 720 : 1600, this.base.width), resizeQuality: 'medium' } : {};
+      const fit = pace.level && worker ? { resizeWidth: this.tall ? [720, 600, 480][pace.level] : Math.min(1600, this.base.width), resizeQuality: 'medium' } : {};
       try {
         const bitmaps = await pictures([
           [file.image, small ? { resizeWidth: this.tall ? 360 : 800, resizeQuality: 'medium' } : fit],
@@ -255,9 +303,9 @@ void main() {
         const gap = Math.abs(this.p - f.p);
         if (gap > .16) { if (f.tex) { this.free(f.tex); f.tex = null; } f.in = 0; continue; }
         if (!f.tex && !f.busy && !this.v && gap < .02) {
-          f.busy = true; const run = this.run, load = n => fetch(this.dir + n + '?v=11').then(r => { if (!r.ok) throw Error(r.status); return r.blob(); });
+          f.busy = true; const run = this.run, load = n => fetch(this.dir + n + '?v=12').then(r => { if (!r.ok) throw Error(r.status); return r.blob(); });
           const raw = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' };
-          Promise.all([load('q_' + f.name + '.avif').then(b => createImageBitmap(b)), f.cut ? load('q_' + f.name + '_m.webp').then(b => createImageBitmap(b, raw)) : null]).then(([image, mask]) => {
+          Promise.all([load('q_' + f.name + '.avif'), f.cut ? load('q_' + f.name + '_m.webp') : null]).then(([image, mask]) => pictures([[image, {}], mask && [mask, raw]])).then(([image, mask]) => {
             if (run === this.run && !this.lost) { f.tex = { image: this.painter.texture(image), mask: mask && this.painter.texture(mask) }; f.in = 0; }
             image.close(); mask?.close(); f.busy = false; wake();
           }).catch(() => { /* The film frame stays. */ });
@@ -274,6 +322,7 @@ void main() {
     draw(dt) {
       if (!this.painter) { this.plain(); return; }
       if (this.lost) return;
+      try { if (!this.painter.ready()) { wake(); return; } } catch { this.lost = true; return; }
       const now = this.place(this.p), i = Math.min(Math.floor(now), Math.max(0, this.count - 2)), u = now - i;
       // Frames travelled per sixtieth of a second: how long the shutter stays open.
       const step = this.at === null || Math.abs(now - this.at) > 24 ? 0 : (now - this.at) * 16.7 / Math.max(4, dt);
@@ -302,17 +351,18 @@ void main() {
       if (exact && !shutter && (u < .002 || u > .998)) { a = b = u < .5 ? a : b; flow = null; mix = 0; }
       let [fine, rest, spot] = this.sharp(dt);
       if (!exact && rest < .98) rest = 0; // Without both film frames there is nothing to line the still up with.
-      const ahead = spot - i;
+      const ahead = spot - i, rich = rest > 0;
+      if (this.tall && rich !== !!this.rich) { this.rich = rich; this.size(); }
       const id = rest.toFixed(2) + '|' + (exact ? now.toFixed(3) + ',' + shutter.toFixed(2) + ',' + this.zoom.toFixed(3) : 'n' + [...this.ready, ...this.small].findIndex(x => x[1] === a) + this.ready.size);
       if (id === this.shown) return;
       this.shown = id; this.el.dataset.painted = i;
+      let front = null;
       if (this.front) {
         const q = this.front.getContext('2d'), cut = a.mask || b.mask;
         if (cut || this.cut) q.clearRect(0, 0, this.front.width, this.front.height);
-        if (cut) { this.painter.draw(a.mask ? a : b, b.mask ? b : a, flow, this.most[i] || 0, mix, shutter, this.zoom, true, fine, rest, ahead); q.drawImage(this.base, 0, 0); }
-        this.cut = !!cut;
+        this.cut = !!cut; if (cut) front = () => q.drawImage(this.base, 0, 0);
       }
-      this.painter.draw(a, b, flow, this.most[i] || 0, mix, shutter, this.zoom, false, fine, rest, ahead);
+      this.painter.draw(a.mask || !front ? a : { image: a.image, mask: b.mask }, b.mask || !front ? b : { image: b.image, mask: a.mask }, flow, this.most[i] || 0, mix, shutter, this.zoom, front, fine, rest, ahead);
     }
     // Without WebGL, show the nearest frame.
     async plain() {
@@ -336,6 +386,12 @@ void main() {
   const statement = $('.statement'), lit = $('.lit');
   const company = $('.house'), house = { el: $('.track'), key: 'h' }, pane = $('.view'), hall = $('.hall'), story = $('.story'), panel = $('.panel');
   const coarse = matchMedia('(pointer:coarse)').matches;
+  // The page itself comes first: the films start once it has loaded, or at the first touch or turn of the wheel.
+  let begun = document.readyState === 'complete';
+  const begin = () => { if (!begun) { begun = true; wake(); } };
+  // The later films get their drawing programs early, one by one, so none of them is prepared during a scroll.
+  if (!still) addEventListener('load', () => [made, dusk].forEach((f, i) => setTimeout(() => f.prepare(), 2200 + 900 * i)), { once: true });
+  if (!begun) { addEventListener('load', () => setTimeout(begin, 60), { once: true }); for (const e of ['touchstart', 'wheel', 'keydown', 'scroll']) addEventListener(e, begin, { once: true, passive: true }); }
   let speed = 0, vh = 0, vw = 0, boxes = new Map(), beside = false, y = scrollY, last = 0, raf = 0, moving = 1;
 
   // The panes over the scenes are lenses of clear glass, like the navbar (nav.js).
@@ -441,7 +497,7 @@ void main() {
       speed = (speed - k * t) * e; y = scrollY + (-gap + t) * e;
     }
     for (const f of films) {
-      if (near(f.el, 5)) f.load();
+      if (begun && (f === arrival || near(f.el, 1) || y > 4 && near(f.el, 5) && films[films.indexOf(f) - 1].full)) f.load();
       if (!near(f.el, .3)) continue;
       f.p = still ? f.rest() / (f.count - 1) : through(f.el);
       // The film ends a little before the section does, leaving a hold.
@@ -644,8 +700,8 @@ void main() {
   });
   width = innerWidth;
   new MutationObserver(() => requestAnimationFrame(measure)).observe(root, { attributes: true, attributeFilter: ['dir'] });
-  // Have the large photos ready before they are needed.
-  if (!still) addEventListener('load', () => setTimeout(() => $$('img', company).forEach(img => { img.loading = 'eager'; img.decode().catch(() => {}); }), 600));
+  // Have the large photos ready before they are needed: from the first scroll on.
+  if (!still) addEventListener('scroll', () => setTimeout(() => $$('img', company).forEach(img => { img.loading = 'eager'; img.decode().catch(() => {}); }), 300), { once: true, passive: true });
   document.fonts?.ready.then(measure);
   addEventListener('load', measure);
   measure();
@@ -679,7 +735,7 @@ void main() {
     buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
     let img = view.querySelector(`[data-name="${name}"]`);
     if (name !== 'graphite' && !img) {
-      img = new Image(); img.alt = ''; img.dataset.name = name; img.src = made.dir + (made.tall ? 'q_' : 'f_') + name + '.avif?v=11'; view.append(img);
+      img = new Image(); img.alt = ''; img.dataset.name = name; img.src = made.dir + (made.tall ? 'q_' : 'f_') + name + '.avif?v=12'; view.append(img);
       try { await img.decode(); } catch { /* Shown when it arrives. */ }
       img.offsetWidth;
     }

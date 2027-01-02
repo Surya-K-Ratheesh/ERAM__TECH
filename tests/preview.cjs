@@ -1,6 +1,6 @@
 const fs=require('node:fs');
 const {sitemap}=require('./seo.cjs');
-const types={webmanifest:'application/manifest+json',html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',jpeg:'image/jpeg',ttf:'font/ttf',woff2:'font/woff2',mp4:'video/mp4',webm:'video/webm',png:'image/png',webp:'image/webp',ico:'image/x-icon',avif:'image/avif',txt:'text/plain',hdr:'application/octet-stream',glb:'model/gltf-binary'};
+const types={pack:'application/octet-stream',webmanifest:'application/manifest+json',html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',svg:'image/svg+xml',jpg:'image/jpeg',jpeg:'image/jpeg',ttf:'font/ttf',woff2:'font/woff2',mp4:'video/mp4',webm:'video/webm',png:'image/png',webp:'image/webp',ico:'image/x-icon',avif:'image/avif',txt:'text/plain',hdr:'application/octet-stream',glb:'model/gltf-binary'};
 const port=Number(process.env.PORT || 3000);
 const origin='http://127.0.0.1:'+port;
 const headers=require('../vercel.json').headers.find(rule=>rule.source==='/(.*)').headers;
