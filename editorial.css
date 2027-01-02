@@ -188,3 +188,8 @@ section.atelier-hero { background: radial-gradient(ellipse at 82% 50%, #bec7d6, 
   .product-heading .view-photos{font-size:13px;padding:10px 12px}
 }
 .product-art[data-photo="doors"] img{object-position:center 20%}
+.design-note{margin:8px 0 16px;max-width:54ch;font-size:14px;line-height:1.6;color:var(--muted)}
+.sky-title .design-note{margin-bottom:0}
+.range-lead .text-link{display:block;width:fit-content;min-height:0;margin-top:12px;line-height:1.6}
+.door-heading .range-lead{max-width:630px;margin-top:18px;font-size:15px;line-height:1.9}
+.sky-title h2[id],.atelier-display h2[id]{scroll-margin-top:125px}

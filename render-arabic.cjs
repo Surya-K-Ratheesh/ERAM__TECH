@@ -23,6 +23,7 @@ module.exports = function renderArabic(dir) {
     desc.dataset.en = desc.content;
     const values = new Map();
     for (const el of doc.body.querySelectorAll('*')) {
+      if (el.matches('.language-switch')) continue;
       const fields = {};
       for (const attr of ['aria-label','placeholder','alt','title']) {
         if (el.hasAttribute(attr)) fields[attr] = el.getAttribute(attr);
@@ -33,7 +34,8 @@ module.exports = function renderArabic(dir) {
       values.set(el,fields);
     }
     dom.window.eval(script);
-    doc.querySelector('.language-switch').remove();
+    // The way back to English is a plain link in the page itself.
+    assert.equal(doc.querySelector('.language-switch').getAttribute('href'),pathname);
     for (const [el,fields] of values) {
       for (const [key,original] of Object.entries(fields)) {
         const current = /^\d+$/.test(key) ? el.childNodes[key]?.data : el.getAttribute(key);

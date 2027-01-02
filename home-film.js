@@ -828,7 +828,7 @@ void main() { vec4 c = texelFetch(done, ivec2(gl_FragCoord.xy), 0); o = cut ? ve
   let turning = false;
   document.addEventListener('click', event => {
     const button = event.target.closest?.('.language-switch');
-    if (!button || turning || still || !document.startViewTransition) return;
+    if (!button || turning || still || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !document.startViewTransition) return;
     event.preventDefault(); event.stopPropagation(); stopGlide();
     const all = () => stops([arrival, made, house, dusk]), parts = [...$$('main>section'), $('.foot')], at = scrollY;
     const scene = all().findIndex(s => Math.abs(s.y - at) < 4), part = parts.findLast(e => e.offsetTop <= at + vh / 2) || parts[0], share = (at + vh / 2 - part.offsetTop) / part.offsetHeight;

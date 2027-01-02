@@ -11,3 +11,4 @@
 .installations>div{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:30px}
 .installations img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:12px;margin-bottom:12px;display:block}
 @media(max-width:760px){.films,.installations>div{grid-template-columns:100%;gap:24px}.films h1{margin:12px 0 20px}.films nav{margin:16px 0}.player iframe,.player img{height:540px}}
+.installations a[id]{scroll-margin-top:125px}

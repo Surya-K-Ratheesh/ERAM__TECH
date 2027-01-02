@@ -52,6 +52,17 @@ function publish(dir = '.') {
     fs.writeFileSync(dest, file === 'index.html' ? inline(data) : tight(file, data));
   }
 }
+// Run before a commit that changes a page's own content. A raised file version (?v=) alone is not a new date.
+function dates() {
+  const bare = text => text.replace(/\?v=[\w.-]+/g, '').replace(/\r/g, '');
+  const day = new Date().toLocaleDateString('en-CA');
+  const sitemap = fs.readFileSync('sitemap.xml', 'utf8').replace(/<loc>([^<]+)<\/loc>(?:<lastmod>([^<]+)<\/lastmod>)?/g, (_, url, known) => {
+    const file = new URL(url).pathname.slice(1) + 'index.html';
+    const changed = bare(fs.readFileSync(file, 'utf8')) !== bare(git('show', 'HEAD:' + file).toString());
+    return `<loc>${url}</loc><lastmod>${changed ? day : known || git('log', '-1', '--format=%ad', '--date=short', '--', file).toString().trim()}</lastmod>`;
+  });
+  fs.writeFileSync('sitemap.xml', sitemap);
+}
 switch (process.argv[2]) {
   case 'staged':
     for (const file of git('diff','--cached','--name-only','--diff-filter=ACMRT','-z').toString().split('\0').filter(Boolean)) {
@@ -72,5 +83,6 @@ switch (process.argv[2]) {
     }
     require('./render-arabic.cjs')('dist');
     break;
-  default: throw Error('Expected staged or build');
+  case 'dates': dates(); break;
+  default: throw Error('Expected staged, build or dates');
 }

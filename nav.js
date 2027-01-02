@@ -139,7 +139,7 @@
   let turning = false;
   document.addEventListener('click', event => {
     const button = event.target.closest?.('.language-switch');
-    if (!button || turning || calm.matches || !document.startViewTransition) return;
+    if (!button || turning || calm.matches || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !document.startViewTransition) return;
     event.preventDefault(); event.stopPropagation();
     const parts = [...document.querySelectorAll('main section,main>*,.site-footer')], mid = innerHeight / 2;
     const part = scrollY > 4 && parts.findLast(e => e.offsetHeight && e.getBoundingClientRect().top <= mid), box = part && part.getBoundingClientRect(), share = part && (mid - box.top) / box.height;

@@ -1,5 +1,73 @@
 (() => {
   const arabic = {
+    "We design, fabricate and install aluminum windows for villas, showrooms and multistory buildings, from a single garden window to a glazed façade.": "نصمّم ونصنّع ونركّب نوافذ الألمنيوم للفلل وصالات العرض والمباني متعددة الطوابق، من نافذة واحدة على الحديقة إلى واجهة زجاجية كاملة.",
+    "See installed windows": "شاهد نوافذ بعد التركيب",
+    "Tall reflective panes in slim dark frames run across two floors, so the front of the building mirrors the sky. Opening panels can sit within the same grid.": "ألواح زجاجية عاكسة بإطارات داكنة رفيعة تمتد على طابقين فتعكس واجهة المبنى السماء. ويمكن دمج أجزاء قابلة للفتح ضمن الشبكة نفسها.",
+    "Black-framed windows from floor to lintel open a rooftop room to its terrace. A row of smaller panes along the top brings in extra daylight.": "نوافذ بإطارات سوداء من الأرض حتى أعلى الفتحة تصل غرفة السطح بالتراس، ويضيف صف من الألواح الصغيرة في الأعلى مزيداً من ضوء النهار.",
+    "Wide clear panes in a thin black frame keep the garden in sight from the living area. A narrow side window repeats the same lines.": "ألواح شفافة عريضة بإطار أسود رفيع تُبقي الحديقة ظاهرة من غرفة المعيشة، وتكرّر نافذة جانبية ضيقة الخطوط نفسها.",
+    "Large window groups with a high horizontal bar light the whole room. Frosted panes can replace clear glass where you want privacy.": "مجموعات نوافذ كبيرة يقسمها قضيب أفقي مرتفع تضيء الغرفة كاملة، ويمكن استخدام زجاج مصنفر بدلاً من الشفاف حيث تريد الخصوصية.",
+    "Pivot and hinged entrance doors from our Dammam workshop, in wood grain, graphite, champagne or glass, with recessed or bar handles.": "أبواب مداخل محورية ومفصلية من ورشتنا في الدمام بنقشة خشبية أو لون جرافيتي أو شامبانيا أو زجاج، مع مقابض غائرة أو طولية.",
+    "See installed entrances": "شاهد مداخل بعد التركيب",
+    "A tall wood-grain panel with a black recessed pull, set beside a strip of dark glass that brings light into the hall.": "لوح مرتفع بنقشة خشبية ومقبض أسود غائر، بجانبه شريط من الزجاج الداكن يُدخل الضوء إلى الردهة.",
+    "A plain graphite face with a full-height dark strip for the pull and a narrow glass panel on the other side.": "واجهة جرافيتية بسيطة بشريط داكن بكامل الارتفاع للمقبض ولوح زجاجي ضيق في الجهة الأخرى.",
+    "The door and its surround share one flat graphite surface. A slim vertical slot is the only pull.": "يشترك الباب وإطاره في سطح جرافيتي مستوٍ واحد، والمقبض الوحيد فتحة رأسية رفيعة.",
+    "Two dark vertical lines divide a wide graphite entrance. One of them holds the recessed pull.": "خطّان داكنان رأسيان يقسمان مدخلاً جرافيتياً عريضاً، ويضم أحدهما المقبض الغائر.",
+    "Tinted glass covers the door and both fixed side panels. It reflects the courtyard by day and is framed in slim dark metal.": "يغطي الزجاج الملوّن الباب واللوحين الجانبيين الثابتين، فيعكس الفناء نهاراً داخل إطار معدني داكن رفيع.",
+    "Two strips of reflective glass break up a wide black door, with a bright metal line marking the pull.": "شريطان من الزجاج العاكس يقسمان باباً أسود عريضاً، ويحدّد خط معدني لامع موضع المقبض.",
+    "A light champagne face with two fine horizontal grooves, a black pull and a glass side panel.": "واجهة فاتحة بلون الشامبانيا بخطين أفقيين دقيقين ومقبض أسود ولوح زجاجي جانبي.",
+    "Wood grain set on the diagonal meets black joints and dark glass corners for an entrance that stands out.": "نقشة خشبية مائلة تلتقي بفواصل سوداء وزوايا من الزجاج الداكن لمدخل لافت.",
+    "Exterior cladding for façades, soffits, entrances and canopies, fabricated in our Dammam workshop and installed by our team.": "تكسية خارجية للواجهات وأسفل البروزات والمداخل والمظلات، نصنّعها في ورشتنا في الدمام ويركّبها فريقنا.",
+    "See installed cladding": "شاهد تكسيات بعد التركيب",
+    "Wood-look panels line the underside of an overhanging floor, divided by thin dark joints. They add warmth above a terrace or entrance.": "ألواح بمظهر الخشب تكسو أسفل الطابق البارز وتفصل بينها فواصل داكنة رفيعة، فتضفي دفئاً فوق التراس أو المدخل.",
+    "Upright wood-look panels frame the window and continue down to the gate, tying the front of the house together.": "ألواح رأسية بمظهر الخشب تحيط بالنافذة وتمتد حتى البوابة لتوحّد واجهة المنزل.",
+    "The door and the wall around it share one wood-look surface. Only thin black lines and a strip of dark glass show where the door opens.": "يشترك الباب والجدار المحيط به في سطح واحد بمظهر الخشب، ولا يدل على موضع الباب سوى خطوط سوداء رفيعة وشريط من الزجاج الداكن.",
+    "A dark panel canopy wraps the roof edge of a glazed rooftop room and shades the windows below.": "مظلة من ألواح داكنة تلتف حول حافة سقف غرفة زجاجية على السطح وتظلّل النوافذ أسفلها.",
+    "Glass, stainless steel and timber railings for stairs, balconies and rooftops, made to follow straight or curved lines.": "درابزين من الزجاج والفولاذ المقاوم للصدأ والخشب للسلالم والشرفات والأسطح، بخطوط مستقيمة أو منحنية.",
+    "See an installed staircase": "شاهد درجاً بعد التركيب",
+    "Tinted panels sit between a black handrail and groups of slim black uprights, following the stairs from floor to floor.": "ألواح زجاج ملوّن بين درابزين أسود ومجموعات من القوائم السوداء الرفيعة ترافق الدرج من طابق إلى آخر.",
+    "Clear panels run beside dark stone steps with very little metal in view, so the room stays open from every side.": "ألواح شفافة بجانب درجات حجرية داكنة وبأقل قدر من المعدن الظاهر، فتبقى المساحة مفتوحة من كل جانب.",
+    "A timber rail bends with a curved marble staircase, with narrow glass panels set between the upper and lower rails.": "درابزين خشبي ينحني مع درج رخامي دائري، وبين قضيبيه العلوي والسفلي ألواح زجاجية ضيقة.",
+    "Tinted glass fixed to the edge of the slab with round metal fittings protects the balcony and leaves the view open.": "زجاج ملوّن مثبّت على حافة البلاطة بقطع معدنية دائرية يحمي الشرفة ويُبقي الإطلالة مفتوحة.",
+    "Glass panels rise from the top of the roof wall, adding height while the view stays clear.": "ألواح زجاجية ترتفع من أعلى جدار السطح فتزيد ارتفاعه مع بقاء الإطلالة واضحة.",
+    "Brushed steel posts carry a round handrail with slim bars below it, shown here on a marble staircase.": "قوائم فولاذية مصقولة تحمل درابزيناً دائري المقطع وتحته قضبان رفيعة، ويظهر هنا على درج رخامي.",
+    "Glass skylights in aluminum frames that bring daylight into halls, stairwells and courtyards, in round, square, linear and corner shapes.": "مناور زجاجية بإطارات ألمنيوم تُدخل ضوء النهار إلى الصالات وبيوت الدرج والأفنية، بأشكال دائرية ومربعة وطولية وزاوية.",
+    "See an installed skylight": "شاهد منوراً بعد التركيب",
+    "Garage doors and driveway gates made for the size of your opening, with wood-look or graphite panels that can match the entrance beside them.": "أبواب كراجات وبوابات سيارات تُصنع حسب مقاس الفتحة، بألواح بمظهر الخشب أو لون جرافيتي يمكن أن تطابق المدخل المجاور.",
+    "See an installed garage front": "شاهد واجهة كراج بعد التركيب",
+    "Two wood-look leaves with black center strips close a wide driveway. In this installation, motor arms open them from the inside.": "ضلفتان بمظهر الخشب تتوسطهما شرائط سوداء لإغلاق مدخل سيارات واسع، وفي هذا التركيب تفتحهما أذرع آلية من الداخل.",
+    "Graphite panels cover the garage opening and the entrance beside it under one dark canopy, so the two read as a single front.": "ألواح جرافيتية تغطي فتحة الكراج والمدخل المجاور تحت مظلة داكنة واحدة، فيظهران كواجهة واحدة.",
+    "Roll-up shutters for shopfronts, storage areas, service entrances and windows, made for the width and height of your opening.": "أبواب رول لواجهات المحلات والمستودعات ومداخل الخدمات والنوافذ، تُصنع حسب عرض الفتحة وارتفاعها.",
+    "Compare with garage doors": "قارن مع أبواب الكراجات",
+    "Narrow slats close a tall opening within a stone surround. The shutter sits back inside the frame for a clean edge.": "شرائح ضيقة تغلق فتحة مرتفعة داخل إطار حجري، ويستقر الشتر داخل الإطار ليمنح حافة نظيفة.",
+    "A compact shutter for a window, with its housing above the opening and guides down both sides.": "شتر صغير للنافذة يعلوه صندوقه وتمتد مجاريه على الجانبين.",
+    "Two tall wood-grain leaves with long black handles, framed by narrow glass panels on both sides.": "ضلفتان مرتفعتان بنقشة خشبية ومقبضين أسودين طويلين، وعلى الجانبين لوحان زجاجيان ضيقان.",
+    "Fine black lines divide a wood-grain face, with a long black bar handle on one side.": "خطوط سوداء دقيقة تقسم واجهة بنقشة خشبية مع مقبض أسود طويل على أحد الجانبين.",
+    "Two plain wood-grain leaves that close a courtyard gate, with one slim black handle.": "ضلفتان بسيطتان بنقشة خشبية لبوابة الفناء بمقبض أسود رفيع.",
+    "A wide black strip behind the handle separates the wood grain from a tall glass side panel.": "شريط أسود عريض خلف المقبض يفصل النقشة الخشبية عن لوح زجاجي جانبي مرتفع.",
+    "A strip of wood grain runs the full height between a graphite panel and dark glass.": "شريط بنقشة خشبية يمتد بكامل الارتفاع بين لوح جرافيتي وزجاج داكن.",
+    "Glass above and beside the door lights the entrance, while two dark lines cross the wood-grain panel.": "زجاج فوق الباب وبجانبه يضيء المدخل، ويعبر خطّان داكنان اللوح ذا النقشة الخشبية.",
+    "A wide graphite entrance with fine vertical joints, a tall recessed pull and glass at each side.": "مدخل جرافيتي عريض بفواصل رأسية دقيقة ومقبض غائر طويل وزجاج على الجانبين.",
+    "Smoked glass covers the whole face, with a long black handle on a slim frame.": "زجاج دخاني يغطي الواجهة كاملة مع مقبض أسود طويل وإطار رفيع.",
+    "A frosted center panel edged in silver, with a matching frosted panel beside the door.": "لوح أوسط مصنفر بحافة فضية ولوح مصنفر مماثل بجانب الباب.",
+    "Eight small square panes set in a solid black door let you see through without a full glass face.": "ثمانية ألواح مربعة صغيرة في باب أسود مصمت تتيح الرؤية دون واجهة زجاجية كاملة.",
+    "Four frosted panes cross the door, next to a full-height frosted side panel.": "أربعة ألواح مصنفرة تعبر الباب بجانب لوح جانبي مصنفر بكامل الارتفاع.",
+    "A slim glass insert in the door, tall glass on both sides and small panes in the outer panels.": "شريط زجاجي رفيع في الباب وزجاج مرتفع على جانبيه وألواح صغيرة في الأجزاء الخارجية.",
+    "One tall pane runs down the middle of a dark door, with a bar handle at the edge.": "لوح زجاجي مرتفع في وسط باب داكن مع مقبض طولي عند الحافة.",
+    "Dark glass on both sides of a wood-grain strip that carries the handle and lock.": "زجاج داكن على جانبي شريط بنقشة خشبية يحمل المقبض والقفل.",
+    "Two flat panes of reflective glass in a thin black frame, with no handle breaking the surface.": "لوحان مستويان من الزجاج العاكس في إطار أسود رفيع دون مقبض بارز.",
+    "A glass door with tall panes above it, suited to a double-height entrance.": "باب زجاجي تعلوه ألواح مرتفعة يناسب المداخل بارتفاع مزدوج.",
+    "Six large tinted panes fill a wide opening, with the door set into the grid.": "ستة ألواح كبيرة ملوّنة تملأ فتحة عريضة والباب جزء من الشبكة.",
+    "Glass above and raised panels below, with slim bars across the panes for a traditional look.": "زجاج في الأعلى وحشوات بارزة في الأسفل مع قضبان رفيعة على الزجاج لطابع تقليدي.",
+    "Two-floor reflective glass façade with dark aluminum frames": "واجهة زجاجية عاكسة على طابقين بإطارات ألمنيوم داكنة",
+    "Reflective glass façade": "واجهة زجاجية عاكسة",
+    "House front with upright wood-look panels around the window": "واجهة منزل بألواح رأسية بمظهر الخشب حول النافذة",
+    "Wood-look house front": "واجهة منزل بمظهر الخشب",
+    "Graphite garage front and entrance under a dark canopy": "واجهة كراج ومدخل باللون الجرافيتي تحت مظلة داكنة",
+    "Graphite garage front": "واجهة كراج جرافيتية",
+    "Black-framed window looking out to a garden": "نافذة بإطار أسود تطل على حديقة",
+    "Garden-view window": "نافذة تطل على الحديقة",
+    "Compare entrance doors": "قارن أبواب المداخل",
+    "See this railing in 3D": "شاهد هذا الدرابزين بنموذج ثلاثي الأبعاد",
     "Dammam Workshop": "ورشة الدمام",
     "Dammam workshop": "ورشة الدمام",
     "Send project details to our Dammam workshop": "أرسل تفاصيل المشروع إلى ورشتنا في الدمام",
@@ -528,10 +596,13 @@
   };
 
   const root = document.documentElement;
-  const toggle = document.createElement('button');
-  toggle.type = 'button';
-  toggle.className = 'language-switch';
-  document.querySelector('.header-inner').append(toggle);
+  // A real link to the same page in the other language, so search engines can follow it too.
+  let toggle = document.querySelector('.language-switch');
+  if (!toggle) {
+    toggle = document.createElement('a');
+    toggle.className = 'language-switch';
+    document.querySelector('.header-inner').append(toggle);
+  }
   const attributes = ['aria-label', 'placeholder', 'alt', 'title'];
   const originals = new WeakMap();
   // Pre-rendered pages carry the English values for a switch without reloading.
@@ -604,7 +675,8 @@
     const rtl = language === 'ar';
     root.lang = language;
     root.dir = rtl ? 'rtl' : 'ltr';
-    toggle.lang = rtl ? 'en' : 'ar';
+    toggle.lang = toggle.hreflang = rtl ? 'en' : 'ar';
+    toggle.setAttribute('href', location.pathname + (rtl ? '' : '?lang=ar'));
     toggle.textContent = rtl ? 'English' : 'العربية';
     if (title?.dataset.ar) {
       document.title = rtl ? title.dataset.ar : englishTitle;
@@ -657,7 +729,7 @@
       }
       schema.textContent = JSON.stringify(data);
     }
-    for (const anchor of document.querySelectorAll('a[href^="/"]')) {
+    for (const anchor of document.querySelectorAll('a[href^="/"]:not(.language-switch)')) {
         const target = new URL(anchor.href);
         if (target.origin !== location.origin || !target.pathname.endsWith('/')) continue;
         if (rtl) target.searchParams.set('lang', 'ar');
@@ -674,12 +746,18 @@
   const requested = new URLSearchParams(location.search).get('lang');
   if (requested === 'ar' || requested === 'en') language = requested;
   apply(language === 'ar' ? 'ar' : 'en');
-  toggle.onclick = () => {
+  const remember = lang => { try { localStorage.setItem('eram-language', lang); } catch { /* Only this page will change. */ } };
+  // Opened in a new tab, the link loads the other language there and this page stays as it is.
+  const elsewhere = event => event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
+  toggle.onauxclick = event => { if (event.button === 1) remember(toggle.lang); };
+  toggle.onclick = event => {
+    if (elsewhere(event)) { remember(toggle.lang); return; }
+    event.preventDefault();
     apply(root.lang === 'ar' ? 'en' : 'ar');
     const url = new URL(location.href);
     if (root.lang === 'ar') url.searchParams.set('lang', 'ar');
     else url.searchParams.delete('lang');
     history.replaceState(history.state, '', url);
-    try { localStorage.setItem('eram-language', root.lang); } catch { /* Only this page will change. */ }
+    remember(root.lang);
   };
 })();
