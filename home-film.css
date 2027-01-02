@@ -1,0 +1,248 @@
+@font-face{font-family:Alexandria;src:url(/assets/fonts/alexandria-arabic.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200F,U+FB50-FDFF,U+FE70-FEFF}
+@font-face{font-family:Alexandria;src:url(/assets/fonts/alexandria-latin.woff2) format("woff2");font-weight:100 900;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-200B,U+2010-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--air:#cde2f5;--sky:#4f7dbf;--ink:#13233a;--day:#f4f8fc;--stone:#dfe5ec;--lit:#ffd9a6;--red:#dd1e2c;--blue:#0b499d;--pad:clamp(20px,4.4vw,84px);--ease:cubic-bezier(.22,.7,.16,1);
+ color:var(--ink);background:var(--air);font-family:Alexandria,system-ui,sans-serif;font-weight:350;line-height:1.55;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+body{margin:0;overflow-x:clip}
+h1,h2,h3,p,figure,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+img,canvas,svg{display:block}img{max-width:100%;height:auto}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer}
+h2{font-weight:500;font-size:clamp(32px,4.5vw,84px);line-height:1.06;letter-spacing:-.035em;text-wrap:balance}
+p{font-size:clamp(16px,1.15vw,20px);text-wrap:pretty}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+[data-tone=light] :focus-visible{outline-color:var(--blue)}
+.skip{position:fixed;z-index:99;left:16px;top:-90px;padding:14px 20px;border-radius:var(--r);background:#fff;color:var(--ink)}.skip:focus{top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border-radius:var(--r);border:1px solid currentColor;text-decoration:none;font-weight:500;font-size:16px;white-space:nowrap;transition:background .3s,color .3s,border-color .3s}
+.btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}.btn.solid{background:var(--blue);border-color:var(--blue);color:#fff}.btn.solid:hover{background:var(--ink);border-color:var(--ink)}
+[data-tone=light] .btn:hover,.ink .btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+
+:root{--r:clamp(16px,1.3vw,24px)} /* one corner for every box on the page; the navbar is in nav.css */
+
+/* scroll films */
+.film{position:relative;background:var(--air)}
+#arrival{height:380vh}#made{height:290vh}#dusk{height:200vh}
+.film .stage,.house .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.plate{position:absolute;left:50%;top:var(--at,50%);width:max(100vw,177.778svh);aspect-ratio:16/9;transform:translate(-50%,calc(var(--at,50%)*-1));container-type:size;will-change:transform}
+.plate canvas,.poster,.finish,.finish img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.finish img{opacity:0;transition:opacity .7s}.finish img.on{opacity:1}
+.skyword{position:absolute;left:50%;top:var(--y,40%);margin:0;white-space:nowrap;color:var(--blue);font-weight:700;line-height:1;letter-spacing:-.055em;font-size:min(15.4vw,16cqw,(100svh - var(--head))*.3);transform:translate(-50%,-78%) translateY(calc(var(--rise,0)*1cqh));opacity:var(--o,1);direction:inherit}
+.skyword b{font-weight:inherit}
+.skyword.end{color:#fff4e6;--y:40%;font-size:min(14.4vw,15cqw,(100svh - var(--head))*.28);letter-spacing:-.05em}
+.opening,.caption{position:absolute;z-index:3;inset-inline-start:var(--pad);bottom:clamp(28px,7svh,84px);max-width:min(560px,calc(100vw - var(--pad)*2));opacity:0;visibility:hidden;translate:0 34px;transition:opacity .2s,translate .4s var(--ease),visibility 0s .2s}
+.opening.on,.caption.on{opacity:1;visibility:visible;translate:0 0;transition:opacity .35s .04s,translate .6s .04s var(--ease),visibility 0s}
+.opening p,.caption p{margin-bottom:24px;max-width:34em}
+.caption h2{margin-bottom:14px}
+.caption.ink{color:var(--ink)}
+#made .caption{bottom:auto;top:50%;transform:translateY(-50%);max-width:min(36vw,600px)}
+#made .caption h2{font-size:clamp(32px,3.9vw,72px)}
+.caption .small{font-size:15px;opacity:.75;margin:22px 0 0}
+.finishes{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.finishes button{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 18px 0 10px;border:1px solid #13233a59;border-radius:var(--r);background:#ffffff59;transition:border-color .3s,background .3s}
+.finishes button[aria-pressed=true]{border-color:var(--ink);background:#fff}.finishes button:hover{border-color:var(--ink)}
+.finishes i{width:32px;height:32px;border-radius:calc(var(--r) - 9px);background:#464c54}.finishes [data-finish=silver] i{background:#d0d3d6}.finishes [data-finish=champagne] i{background:#b89f78}
+.flood{position:absolute;inset:0;background:var(--air);opacity:var(--flood,0);will-change:opacity;z-index:4;pointer-events:none}
+
+/* statement */
+/* The company line is written across the sky at the end of the opening film. */
+.statement{position:absolute;inset:0;z-index:5;display:grid;align-items:center;padding:0 var(--pad);pointer-events:none;opacity:var(--say,0);visibility:hidden;will-change:opacity}
+.statement.on{visibility:visible}
+.statement{padding-top:var(--head)}
+.lit{font-size:clamp(34px,min(5.8vw,11.5svh),116px);font-weight:500;line-height:1.1;letter-spacing:-.04em;margin:0}
+.lit span{display:block;max-width:14em;text-wrap:balance}
+.lit span+span{margin-top:1.1em;max-width:24em;font-size:max(.42em,19px);font-weight:400;line-height:1.35;letter-spacing:-.02em}
+[dir=rtl] .lit,[dir=rtl] .lit span+span{letter-spacing:0;line-height:1.35}
+.lit{transform:translateY(calc((1 - var(--l,0))*9vh - var(--away,0)*9vh))}
+.lit span{color:rgb(255 255 255/calc(.1 + var(--l,0)*.9))}.still .lit span{color:var(--ink)}
+.lit span+span{--l:var(--l2,0)}
+
+/* The company, in two scenes. Its building under a bright sky, with who it is and what it makes.
+   Then the workshop rises in front of it and grows to the whole screen, with how the company works. */
+.house{position:relative;background:linear-gradient(var(--air),#dfecf8 60vh,var(--day))}
+.story{padding:clamp(72px,12vh,130px) var(--pad) 0;font-size:clamp(16px,1.9vw,20px);line-height:1.6;color:#33455e}
+.story p,.shop p{font-size:inherit;max-width:60em}.story .intro>*+*,.story>*+*,.shop>*+*{margin-top:1.3em}
+.house h2{color:var(--ink);font-size:clamp(38px,6.4vw,76px);line-height:1.02;letter-spacing:-.04em;max-width:11em}
+.story .lead{font-size:1.16em;line-height:1.5;font-weight:400;color:var(--ink)}.story .lead b{color:var(--blue);font-weight:650}.shop strong{display:block;color:var(--ink);font-size:1.16em;font-weight:650;margin-bottom:.2em}
+/* What the company makes, set large. The ranges with a page of their own are links. */
+.scope ul{margin-top:.5em;color:var(--blue);font-size:clamp(25px,4vw,44px);line-height:1.24;letter-spacing:-.03em;font-weight:500}
+.scope li{display:inline-block;margin-inline-end:.12em}.scope li::first-letter,.scope a::first-letter{text-transform:uppercase}.scope a{display:inline-block}
+.scope li:not(:last-child)::after{content:",";color:#8ba3bf}.scope li:last-child::after{content:".";color:#8ba3bf}[dir=rtl] .scope li:not(:last-child)::after{content:"،"}
+.scope a{text-decoration:underline;text-decoration-color:#0b499d4d;text-decoration-thickness:1px;text-underline-offset:.2em;transition:color .3s,text-decoration-color .3s}.scope a:hover{color:#c51e2e;text-decoration-color:#c51e2e}
+.panel{--pw:min(100vw,(100svh - var(--head) - 48px)*1.3333);width:var(--pw);margin-inline:calc(50% - var(--pw)/2)}.story>.panel{margin-top:clamp(20px,4vh,44px)}
+.panel .building{display:block;width:100%;height:auto}
+.view{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
+.hall{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:44% 50%;will-change:transform}
+.shop{padding:clamp(36px,6vh,64px) var(--pad) clamp(20px,4vh,50px);font-size:clamp(16px,1.9vw,20px);line-height:1.6;color:#33455e}
+.shop .actions{display:flex;flex-wrap:wrap;gap:12px;color:var(--ink);padding-top:.3em}
+/* Stacked: two scenes, each the height of the screen. The building stands at the foot of the first;
+   the second is a sheet with the workshop across its top, and only its rounded edge laps over the road. */
+html:not(.still) .track{position:relative;z-index:1;margin-top:calc(var(--r)*-1)}html:not(.still) .track .stage{position:relative;height:min(72svh,92vw)}html:not(.still) .shop{position:relative}
+.view{border-radius:var(--r) var(--r) 0 0}
+@media(max-aspect-ratio:9999/10000){html:not(.still) .story{display:flex;flex-direction:column;min-height:calc(100svh + var(--r));padding-top:calc(var(--head) + 24px)}html:not(.still) .story>.panel{margin-top:auto;padding-top:20px}html:not(.still) .track .stage{height:clamp(240px,44svh,104vw)}html:not(.still) .shop{padding-top:clamp(22px,3.2svh,44px);padding-bottom:88px}}
+@media(max-aspect-ratio:9999/10000) and (max-width:700px){.house h2{font-size:clamp(29px,8.5vw,44px)}.story{line-height:1.5}.story .lead{font-size:1.06em}.story .intro>*+*,.story>*+*{margin-top:1em}.scope ul{font-size:clamp(21px,5.9vw,32px)}html:not(.still) .story>.panel{padding-top:8px}}
+@media(min-aspect-ratio:1/1){.panel{margin-inline:0;translate:calc(var(--pad)*-1)}[dir=rtl] .panel{margin-right:calc(100% - var(--pw))}.panel .building{-webkit-mask:linear-gradient(90deg,#000 84%,#0000);mask:linear-gradient(90deg,#000 84%,#0000)}}
+/* Wide screens: each scene fills the screen. */
+@media(min-width:1200px) and (min-height:700px) and (min-aspect-ratio:1/1){
+ /* The building is cut above the parked cars and stands on the white ground that carries its scope. */
+ html:not(.still) .house{background:#fff;--fh:clamp(440px,min(72svh,58vw),1300px);--by:calc(var(--head) + 4px);--bw:min(100vw,(var(--fh) - var(--by))*2.222)}
+ html:not(.still) .panel{translate:none;z-index:-1;inset:0 0 auto;width:auto;height:var(--fh);margin:0;overflow:hidden;background:linear-gradient(var(--air),#e3eff9 62%,#f6fafe)}
+ html:not(.still) .panel .building{position:absolute;left:0;top:var(--by);width:var(--bw);translate:0 calc(var(--come,0)*11vh);will-change:transform;-webkit-mask:linear-gradient(90deg,#000 84%,#0000);mask:linear-gradient(90deg,#000 84%,#0000)}
+ html:not(.still) .track{z-index:2;margin-top:0;height:240vh;pointer-events:none}
+ html:not(.still) .track .stage{position:sticky;height:100svh}.view{border-radius:0}
+ html:not(.still) .story{position:sticky;z-index:1;top:0;height:100svh;margin-bottom:-100svh;padding:0;font-size:clamp(15px,min(1.08vw,1.95svh),22px);line-height:1.55;will-change:transform}
+ html:not(.still) .story>*{position:absolute;margin:0}
+ html:not(.still) .intro{left:54vw;right:var(--pad);top:calc(var(--head) + 2.4svh)}
+ html:not(.still) .house h2{font-size:clamp(36px,min(3.7vw,7.4svh),100px);line-height:1.05}
+ html[dir=rtl]:not(.still) .house h2{line-height:1.25}
+ html:not(.still) .story .lead{margin-top:1em}
+ html:not(.still) .scope{inset-inline:var(--pad);top:var(--fh);bottom:0;display:flex;flex-direction:column;justify-content:center}
+ html:not(.still) .scope ul{font-size:clamp(26px,min(3.1vw,5.4svh),84px)}
+ /* The words of the workshop ride up over the finished photo on a pane of frosted glass. */
+ html:not(.still) .shop{--in:clamp(26px,2.3vw,48px);position:absolute;z-index:3;inset-inline-start:var(--pad);bottom:clamp(28px,6svh,72px);width:min(43vw,43em);padding:var(--in);border-radius:var(--r);font-size:clamp(15px,min(1.08vw,1.95svh),22px);line-height:1.55;color:#22334b;background:#ffffffd6;-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 1px 1px #fff,inset 0 0 0 1px #ffffff66,0 24px 60px -22px #0a152670}
+ html:not(.still) .shop>*+*{margin-top:1.05em}
+ /* the words arrive one after another as the building rises */
+ .story .intro>*,.scope>*{transition:opacity .9s var(--ease),translate 1.1s var(--ease)}
+ .lead{transition-delay:.1s!important}.scope>*{transition-delay:.2s!important}.scope>*+*{transition-delay:.28s!important}
+ .story.wait .intro>*,.story.wait .scope>*{opacity:.002;translate:0 34px;transition:none}
+}
+
+.process{background:var(--day);display:grid;grid-template-columns:5fr 6fr;gap:clamp(30px,7vw,130px);padding:clamp(64px,10vh,120px) var(--pad);align-items:start}
+.process h2{position:sticky;top:calc(var(--head) + 40px)}
+.process ol{display:grid;gap:clamp(28px,5vh,56px)}
+.process h3{font-weight:500;font-size:clamp(22px,2vw,34px);letter-spacing:-.02em;line-height:1.2;margin-bottom:10px}.process li p{max-width:34em}
+
+/* Product ranges: a catalogue of cards. Four and three fill both rows, so none stands alone. */
+.systems{background:var(--air);padding:clamp(64px,10vh,120px) var(--pad)}
+.systems .top,.systems ul{max-width:2000px;margin-inline:auto}
+.systems .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px;margin-bottom:clamp(24px,4.5vh,52px)}
+.systems h2{font-size:clamp(32px,4vw,76px)}
+.systems ul{--gap-in:clamp(14px,1.35vw,26px);display:grid;grid-template-columns:repeat(12,1fr);gap:var(--gap-in)}
+.systems li{grid-column:span 4}.systems li:nth-child(-n+4){grid-column:span 3}
+.systems li a{display:flex;flex-direction:column;height:100%;overflow:hidden;border-radius:var(--r);background:#fff;color:var(--ink);text-decoration:none;box-shadow:0 1px 2px #1b3f6b14,0 22px 44px -30px #1b3f6b66;transition:box-shadow .6s var(--ease),translate .6s var(--ease)}
+.systems picture{display:block;overflow:hidden;aspect-ratio:3/2;background:#b9d2ea}.systems li:nth-child(-n+4) picture{aspect-ratio:1/1}
+.systems img{display:block;width:100%;height:100%;object-fit:cover;transition:scale 1.1s var(--ease)}
+.systems li:nth-child(1) img{object-position:68% 50%}.systems li:nth-child(3) img{object-position:60% 50%}.systems li:nth-child(5) img{object-position:50% 70%}
+.systems .about{flex:1;display:flex;flex-direction:column;padding:clamp(18px,1.5vw,28px) clamp(18px,1.55vw,30px) clamp(12px,.95vw,18px)}
+.systems h3{font-weight:500;font-size:clamp(21px,1.75vw,34px);line-height:1.2;letter-spacing:-.025em}
+.systems .about p{font-size:clamp(15px,1vw,18px);line-height:1.5;margin-top:.5em;color:#3b4d66;max-width:32em}
+.systems .go{margin-top:auto;color:var(--blue);font-size:clamp(14px,.95vw,17px);line-height:1.4;font-weight:500}.systems .go span{text-decoration:underline;text-decoration-color:#0000;text-decoration-thickness:1px;text-underline-offset:.3em;transition:text-decoration-color .3s}
+.systems .about p{margin-bottom:clamp(14px,1.2vw,22px)}.systems .go{border-top:1px solid #13233a1f;padding-block:clamp(13px,1vw,19px) clamp(5px,.4vw,8px)}
+.systems li a:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+@media(hover:hover){.systems li a:hover{translate:0 -6px;box-shadow:0 1px 2px #1b3f6b14,0 34px 60px -30px #1b3f6b8c}.systems li a:hover img{scale:1.045}.systems li a:hover .go span{text-decoration-color:currentColor}}
+/* Smaller screens: the first card leads across the page and the other six pair up. */
+@media(max-width:1100px){.systems li,.systems li:nth-child(-n+4){grid-column:span 6}.systems li:first-child{grid-column:1/-1}.systems :is(li,li:nth-child(-n+4)) picture{aspect-ratio:4/3}.systems li:first-child picture{aspect-ratio:16/9}.systems li:first-child img{object-position:50% 50%}}
+@media(max-width:700px){.systems ul{--gap-in:12px}.systems li:first-child picture{aspect-ratio:4/3}.systems li:not(:first-child) picture{aspect-ratio:1/1}
+ .systems li:not(:first-child) .about{padding:14px 14px 10px}.systems li:not(:first-child) h3{font-size:18px}.systems li:not(:first-child) p{font-size:14px;line-height:1.45}}
+
+
+.chat{position:fixed;z-index:40;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:var(--r);display:grid;place-items:center;background:#fff;color:#087c58;box-shadow:0 6px 24px #0a152638}
+[dir=rtl] .chat{right:auto;left:max(16px,env(safe-area-inset-left))}
+dialog{font-size:16px;color:var(--ink)}
+
+[dir=rtl] :is(h1,h2,h3,.lit,.name,.skyword){letter-spacing:0!important}
+[dir=rtl] h2{line-height:1.3}[dir=rtl] .lit{line-height:1.45}[dir=rtl] .systems h3{line-height:1.4}
+[dir=rtl] .skyword{font-size:min(13vw,13.5cqw,(100svh - var(--head))*.26);line-height:1.3;transform:translate(-50%,-76%) translateY(calc(var(--rise,0)*1cqh))}
+
+@media(max-aspect-ratio:9999/10000){
+ #arrival{height:380vh}#made{height:290vh}#dusk{height:200vh}
+ .plate{width:max(100vw,56.25svh);aspect-ratio:9/16}
+ .skyword{--y:42%;font-size:min(27vw,28cqw,(100svh - var(--head))*.19);line-height:.92;text-align:center}.skyword b{display:block}
+ .skyword.end{--y:42%;font-size:min(27vw,28cqw,(100svh - var(--head))*.19)}
+ [dir=rtl] .skyword{font-size:min(21vw,22cqw,(100svh - var(--head))*.135);line-height:1.2;transform:translate(-50%,-93%) translateY(calc(var(--rise,0)*1cqh))}
+ .opening,.caption{bottom:clamp(92px,12svh,130px)}
+ #made .caption{top:auto;bottom:clamp(84px,9svh,120px);transform:none;max-width:calc(100vw - var(--pad)*2)}
+ #made .caption h2{font-size:clamp(28px,7.6vw,56px)}
+}
+@media(max-width:700px){
+ .btn{min-height:48px;padding:0 20px}
+ .process{display:block}.process h2{position:static;margin-bottom:36px}
+}
+@media(max-height:560px) and (min-aspect-ratio:1/1){.caption h2,#made .caption h2{font-size:28px;margin-bottom:6px}.opening p,.caption p{margin-bottom:12px;font-size:15px}.opening,.caption{bottom:18px}.btn{min-height:44px}}
+
+/* The opening and closing text sits in a band under the house, so nothing covers it. */
+/* On wide screens the picture is taller than the window: give the spare height to the sky, as long as
+   the foot of the house stays above the text. */
+#arrival,#dusk{--stage:100svh;--tall:max(56.25vw,var(--stage));--band:104px;--drop:clamp(var(--stage) - var(--tall),var(--stage) - var(--band) - var(--tall)*.785,0px)}
+@media(min-aspect-ratio:1/1){:is(#arrival,#dusk) .plate{top:var(--drop);transform:translate(-50%,0)}}
+.opening,.closing{inset-inline:var(--pad);max-width:none;bottom:clamp(14px,3.4svh,40px);padding-inline-end:84px;display:flex;align-items:center;justify-content:space-between;gap:16px 40px}
+.opening p,.closing p{margin:0;max-width:33em}.opening .actions,.closing .actions{flex:none}
+@media(max-height:560px) and (min-aspect-ratio:1/1){#arrival,#dusk{--band:62px}.opening,.closing{bottom:10px}.opening p,.closing p{font-size:13px;line-height:1.4;max-width:38em}}
+@media(max-aspect-ratio:9999/10000){
+ #arrival .plate,#dusk .plate{--at:56%}
+ .opening,.closing{flex-direction:column;align-items:flex-start;gap:16px;padding-inline-end:0;bottom:clamp(16px,5svh,72px)}
+ .opening p,.closing p{max-width:30em}
+}
+/* Phones: the buttons stop short of the WhatsApp button. */
+@media(max-width:480px){.opening .actions,.closing .actions{gap:8px;max-width:calc(100% - 66px)}.opening .btn,.closing .btn{min-height:46px;padding:0 10px;font-size:14px}.opening p,.closing p{font-size:15px;line-height:1.45}}
+@media(max-width:412px){.closing .actions{flex-wrap:nowrap;gap:6px}.closing .btn{padding:0 8px;font-size:13px}}
+@media(max-width:350px){.closing .btn{padding:0 5px;font-size:12px}}
+@media(max-width:375px){.opening .btn{padding:0 9px;font-size:13px}}
+@media(max-width:350px){:root{--pad:14px}.chat{width:48px;height:48px;right:10px}.opening .actions,.closing .actions{max-width:calc(100% - 50px)}}
+@media(max-aspect-ratio:9999/10000) and (max-height:660px){#arrival .plate,#dusk .plate{--at:100%}.opening,.closing{bottom:12px;gap:10px}.opening p,.closing p{font-size:14px;line-height:1.4}}
+
+/* The name over the house, in the logo's red and blue. It stands just above the roof and the palms,
+   and never outgrows the sky left under the navbar. */
+.lockup{--sky:calc(var(--drop) + var(--tall)*.315 - var(--head));
+ position:absolute;left:50%;top:31.5%;margin:0;color:#14284a;white-space:nowrap;text-align:center;text-transform:uppercase;line-height:1;
+ font-size:min(8.6vw,(var(--sky) - clamp(12px,4.2svh,64px))/1.28);transform:translate(-50%,-100%) translateY(calc(var(--rise,0)*1cqh));opacity:var(--o,1)}
+.lockup .mark{display:block;font-weight:750;line-height:.74;letter-spacing:.02em;margin-inline-end:-.02em}
+.lockup .mark b{font-weight:inherit;padding-block:.3em;color:#0000;background:linear-gradient(#ee2c39 36%,#c8121e 68%);-webkit-background-clip:text;background-clip:text;forced-color-adjust:none}
+.lockup .mark b+b{background-image:linear-gradient(#1762c6 36%,#0a3f88 68%)}
+/* The name is drawn for this page: even strokes, true circles and level cuts. Arabic is set in type. */
+.lockup .name{display:block;height:.98em;overflow:visible;width:auto;margin-inline:auto}
+html:not([dir=rtl]) .lockup .mark{line-height:1;letter-spacing:0;margin:0}html:not([dir=rtl]) .lockup .mark b{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}[dir=rtl] .lockup .name{display:none}
+@media(min-aspect-ratio:1/1){.lockup .name{height:.88em}}
+.lockup .sub{display:block;margin-top:.3em}
+.lockup .sub span{display:block;font-size:max(.178em,11px);font-weight:600;line-height:.8;letter-spacing:.42em;margin-inline-end:-.42em}html:not([dir=rtl]) .lockup .sub span{font-family:'Mona Sans',Alexandria,sans-serif;font-stretch:120%}
+/* The last of the sunset, lighting the sky behind the name. The house and palms stand in front of it. */
+.sunset{position:absolute;left:0;right:0;top:-12%;height:64%;opacity:var(--o,1);pointer-events:none;background:radial-gradient(ellipse 50% 50%,#fff1ddf0,#ffe6c8c4 34%,#ffd6ae7a 60%,#ffc89c2a 80%,#ffc89c00)}
+@media(max-aspect-ratio:9999/10000){.lockup{--tall:max(177.778vw,var(--stage));--sky:calc((var(--stage) - var(--tall))*.56 + var(--tall)*.405 - var(--head));top:39%;font-size:min(14.2vw,(var(--sky) - 30px)/1.3)}.sunset{left:-40%;right:-40%;top:0;height:62%}}
+@media(max-aspect-ratio:9999/10000) and (max-height:660px){.lockup{--sky:calc(var(--stage) - var(--tall) + var(--tall)*.405 - var(--head))}}
+@media(min-aspect-ratio:17/10){.lockup{--sky:calc(var(--drop) + var(--tall)*.322 - var(--head));top:32.2%}}
+@media(max-height:680px) and (min-aspect-ratio:1/1){.lockup{--sky:calc(var(--drop) + var(--tall)*.36 - var(--head));top:36%}}
+/* Arabic letters join, so they are never spaced apart. */
+[dir=rtl] .lockup :is(.mark,.sub span){letter-spacing:0;margin-inline-end:0}
+[dir=rtl] .lockup{font-size:min(10.6vw,(var(--sky) - clamp(6px,2.4svh,40px))/1.8)}[dir=rtl] .lockup .mark{line-height:1.1}[dir=rtl] .lockup .sub{margin-top:.26em}[dir=rtl] .lockup .sub span{font-size:.34em;line-height:1.2}
+@media(max-aspect-ratio:9999/10000){[dir=rtl] .lockup{font-size:min(17.5vw,(var(--sky) - 20px)/1.8)}}
+.still #arrival{--drop:0px}.still .plate{top:0!important}
+@media(prefers-reduced-motion:no-preference){
+ .lockup .mark{animation:name-in 1.5s var(--ease) both}
+ .lockup .sub{animation:sub-in 1.5s .45s var(--ease) both}
+ @keyframes name-in{from{opacity:0;transform:translateY(.22em)}}
+ @keyframes sub-in{from{opacity:0;clip-path:inset(-20% 50%)}to{opacity:1;clip-path:inset(-20% -5%)}}
+}
+
+/* These sections keep their content clear of the floating bar. */
+#made .plate{top:calc(50% + var(--head)/2);width:max(100vw,(100svh - var(--head))*1.77778)}#made .caption{top:calc(50% + var(--head)/2)}
+@media(max-aspect-ratio:9999/10000){#made .plate{width:max(100vw,(100svh - var(--head))*.5625)}#made .caption{top:auto}html:not(.still) #made .plate+.caption{top:calc(var(--head) + 22px);bottom:auto}}
+@media(max-width:700px),(max-height:480px){.finishes{gap:8px}.finishes button{min-height:44px;padding:0 10px 0 8px;gap:7px;font-size:14px}.finishes i{width:22px;height:22px}[dir=rtl] .finishes button{padding:0 8px 0 10px}}
+@media(max-width:389px) and (max-aspect-ratio:9999/10000){.finishes{gap:5px;margin-top:12px}.finishes button{padding:0 7px 0 6px;gap:5px;font-size:13px}.finishes i{width:17px;height:17px;border-radius:5px}#made .caption{bottom:78px}#made .small{margin-top:10px;font-size:13px}}
+
+/* No motion: every film becomes one still with its captions listed below. */
+.still .film{height:auto!important}.still .film .stage{position:relative;height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;gap:40px;padding:calc(56vw + 40px) var(--pad) 60px}
+.still .plate{top:0;width:100%;transform:translateX(-50%)}
+.still :is(.opening,.caption){position:static!important;opacity:1;visibility:visible;translate:none;transform:none!important;color:var(--ink)!important}
+.still .statement{position:static;opacity:1;visibility:visible;padding:40px 0}.still .lit{transform:none}.still .lit span{--l:1}
+.still .house .stage{position:static;height:auto;overflow:visible}.still :is(.view,.hall){position:static;height:auto}.still .flood{display:none}
+@media(max-aspect-ratio:9999/10000){.still .film .stage{padding-top:calc(177.8vw + 40px)}}
+/* Nothing veils the scenes. Their words sit on small panes of clear liquid glass, like the bar at the top:
+   dark words over bright scenes, white ones (.night) over dark scenes. */
+:is(#arrival,#dusk) .caption:not(.closing){max-width:min(700px,calc(100vw - var(--pad)*2))}:is(#arrival,#dusk) .caption:not(.closing) p{max-width:27em}
+html:not(.still) .pane{--on:#0a1a30;--tint:#ffffff2e;--halo:#ffffff8c;color:var(--on);border-radius:var(--r);background:linear-gradient(100deg,#ffffff2e,#fff0 22% 78%,#ffffff24),var(--tint);text-shadow:0 0 10px var(--halo);-webkit-backdrop-filter:blur(1.2px) saturate(1.25) brightness(1.03);backdrop-filter:blur(1.2px) saturate(1.25) brightness(1.03);box-shadow:inset 0 1.5px 1px -.5px #fff,inset 0 -1.5px 1px -.5px #ffffffb3,inset 0 0 0 1px #ffffff4d,0 18px 44px -18px #0a152673}
+html:not(.still) .night .pane,html:not(.still) .pane.night{--on:#fff;--tint:#0a152657;--halo:#0a1526a6}
+html:not(.still) .opening .pane{--on:#fff;--tint:#0a152657;--halo:#0a1526a6}
+/* A little more tone where a scene is half bright, half dark: the entrance, the glowing garage, the stair beside its dark wood. */
+html:not(.still) .caption.pane.night{--tint:#0a15266b;--halo:#0a1526d9}html:not(.still) #arrival .night[data-from='.44']{--tint:#0a152680}html:not(.still) #arrival .night[data-from='.67']{--tint:#0a152696}html:not(.still) #dusk .caption.pane.night{--tint:#0a152685}
+html:not(.still) .pane:not(.btn){padding:clamp(18px,1.5vw,26px) clamp(20px,1.7vw,30px)}html:not(.still) .pane:not(.btn),html:not(.still) .pane p{font-weight:500}
+html:not(.still) :is(.opening,.closing)>p{padding-block:clamp(13px,1vw,18px)}
+html:not(.still) .btn.pane{border-color:#0000}html:not(.still) .btn.pane:hover{background:var(--ink);color:#fff;text-shadow:none}
+@media(max-aspect-ratio:9999/10000) and (max-width:700px){html:not(.still) .caption.pane{width:fit-content;padding:16px 18px;bottom:max(90px,calc(90px + env(safe-area-inset-bottom)))}.caption.pane h2{margin-bottom:8px}.caption.pane p{margin-bottom:14px;line-height:1.45}}
+@media(max-aspect-ratio:9999/10000){html:not(.still) :is(.opening,.closing){inset-inline:var(--pad);bottom:max(20px,calc(20px + env(safe-area-inset-bottom)));gap:12px}}
+@media(min-aspect-ratio:1/1){html[dir=rtl]:not(.still) #made .caption{inset-inline:auto var(--pad)}}
+.still :is(.opening,.caption){transition:none}
+.still .film .stage{top:0}
+@media(prefers-reduced-motion:reduce){.systems :is(a,img,span){transition:none!important;translate:none!important;scale:none!important}}
+@media(max-height:480px) and (min-aspect-ratio:1/1){html:not([dir=rtl]) .lockup .sub span{font-size:max(.178em,10px);letter-spacing:.24em;margin-inline-end:-.24em}}
+/* On devices that struggle, home-film.js sets .lite: the glass keeps its tint and edge, and leaves the picture behind it alone. */
+html.lite:not(.still) .pane{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+/* Changing language: a soft sweep in the direction the new language is read. */

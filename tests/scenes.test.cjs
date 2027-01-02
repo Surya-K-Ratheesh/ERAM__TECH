@@ -29,13 +29,28 @@ test('defer offscreen images and keep the homepage cover high priority', () => {
     const dom = new JSDOM(fs.readFileSync(route.source.slice(1)+'index.html','utf8'));
     const doc = dom.window.document;
     if (route.source === '/') {
-      assert.equal(doc.querySelector('.brand-cover').getAttribute('fetchpriority'),'high');
-      const preload = doc.querySelector('link[rel=preload][as=image]');
-      const portrait = doc.querySelector('.skyline source[sizes]');
-      for (const attr of ['sizes','srcset']) {
-        assert.equal(preload.getAttribute('image'+attr),portrait.getAttribute(attr));
+      const poster = doc.querySelector('.poster');
+      assert.equal(poster.getAttribute('fetchpriority'),'high');
+      const [wide,tall] = doc.querySelectorAll('link[rel=preload][as=image]');
+      const source = doc.querySelector('.plate picture source');
+      assert.equal(wide.getAttribute('href'),source.getAttribute('srcset'));
+      assert.equal(wide.media,source.media);
+      assert.equal(tall.getAttribute('href'),poster.getAttribute('src'));
+      // Every frame the scroll films ask for must exist, including the depth masks.
+      const motion = {}; new Function('window',fs.readFileSync('home-film-motion.js','utf8'))(motion);
+      for (const film of doc.querySelectorAll('.film')) for (const size of ['wide','tall']) {
+        const count = Number(film.dataset[size]);
+        const [from,to] = (film.dataset.mask || '2,2').split(',').map(Number);
+        // Some films have unevenly spaced frames; the page reads their times from this file.
+        const times = motion.filmTimes[film.dataset.film]?.[size];
+        if (times) assert.equal(times.length,count);
+        for (let i=0;i<count;i++) {
+          const name = 'assets/film/'+size+'/'+film.dataset.film+String(i).padStart(3,'0');
+          assert.ok(fs.existsSync(name+'.avif'),name);
+          const t = times ? times[i] : i/(count-1);
+          if (t>=from && t<=to) assert.ok(fs.existsSync(name+'_m.webp'),name+' mask');
+        }
       }
-      assert.equal(doc.querySelector('link[as=script]').href,doc.querySelector('script[data-welcome]').src);
     }
     for (const img of doc.querySelectorAll('img[src]:not(header img):not([fetchpriority=high])')) {
       assert.equal(img.getAttribute('loading'),'lazy',route.source + ' ' + img.src);

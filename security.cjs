@@ -27,7 +27,7 @@ function publish(dir = '.') {
     if (!entry.isFile() || sensitive.test(file)) continue;
     if (!/\.(html|js|css|jpeg|jpg|webp|png|avif|svg|ico|ttf|woff2?|webmanifest|webm|mp4|glb|hdr)$/.test(file)
         && !['robots.txt','sitemap.xml','assets/vendor/three/LICENSE',
-          'assets/fonts/dm-sans-license.txt','assets/fonts/italiana-license.txt'].includes(file)) continue;
+          'assets/fonts/dm-sans-license.txt','assets/fonts/alexandria-license.txt','assets/fonts/mona-sans-license.txt','assets/fonts/italiana-license.txt'].includes(file)) continue;
     const data = fs.readFileSync(file);
     check(file, data);
     // Vercel serves an index file before testing query-based rewrites.
